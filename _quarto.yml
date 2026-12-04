@@ -25,6 +25,8 @@ website:
             href: t-testproj.qmd
           - text: "Ethics of Web Scraping"
             href: ethicsproject.qmd
+          - text: "Stanford Open Policing Project (SQL)"
+            href: sqlproject.qmd
 
 
 
