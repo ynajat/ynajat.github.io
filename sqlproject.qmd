@@ -1,7 +1,7 @@
 ---
 title: "Stanford Open Policing Project: Exploring Racial Disparities in Police Traffic Stops Across California Cities"
 author: Yousif Najat
-date: December 1, 2026
+date: December 4, 2026
 format: 
     html:
       code-fold: true
