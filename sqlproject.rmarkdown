@@ -1,0 +1,452 @@
+---
+title: "Stanford Open Policing Project: Exploring Racial Disparities in Police Traffic Stops Across California Cities"
+author: Yousif Najat
+date: December 1, 2026
+format: 
+    html:
+      code-fold: true
+      code-summary: "Code"
+toc: false
+execute: 
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+## Project Overview
+
+The [Stanford Open Policing Project](https://openpolicing.stanford.edu/) is an interdisciplinary research, journalism, and policy-focused initiative that collects, analyzes, and publishes records of vehicle and pedestrian stops conducted by law enforcement across the United States. Through its data-driven efforts, the project seeks to better understand police-public interactions across the United States while making millions of police stop records accessible to researchers and the general public.
+
+This project will utilize traffic stop data from the Stanford Open Policing Project [@pierson2020] to better understand racial disparities in traffic stop outcomes across three California cities. More specifically, this project will examine the distribution of traffic stop outcomes among Black, Hispanic, Asian/Pacific Islander, and White individuals stopped by law enforcement in San Francisco, San Diego, and Stockton, California. And through doing so, we hope to also explore questions such as:
+
+- What proportion of Black, Hispanic, Asian/Pacific Islander, and White individuals stopped by law enforcement receive a specific offense (warning, citation, arrest, no offense)?
+- How does this proportion vary across racial group and across the three California cities?
+- Do racial disparities exist within traffic stop outcomes?
+
+## Findings
+
+### Notes about Analysis
+
+1.  [Outcome:]{.underline} The outcome column, included in some data tables provided by the Stanford Open Policing Project, records the strictest police action taken at the end of a stop. For example, if an individual receives both a citation and an arrest during a single stop (i.e., when both the arrest_made and citation_issued columns in the data table contain a value of 1), the outcome column records only 'arrest' for that specific stop. Therefore, because this project will utilize the outcome column to record each specific traffic stop outcome, the data presented in our figures reflect only the strictest outcome given by law enforcement for each stop and do not account for less severe outcomes that may have also been given at that same stop.
+
+2.  [NAs:]{.underline} As part of our analysis, we are also interested in identifying stops in which an individual receives no offense/action (i.e., no warning, citation, or arrest). In the tables provided by the Stanford Open Policing Project, this is indicated when the arrest_made, citation_issued, and warning_issued columns all contain a value of 0. Unfortunately, the standardization done by the Stanford Open Policing Project labels this no offense case as NA in the outcome column---which we will be utilizing to record each specific traffic stop outcome. This poses a challenge as NA is also used in the outcome column to represent cases in which the outcome of a stop cannot be clearly determined. For example, the outcome of a traffic stop may not be clear when, for a specific stop, arrest_made is 0 while citation_issued and warning_issued are NA; or when citation_issued and warning_issued are 0 while arrest_made is NA; or when all three column values are NA. Therefore, when wrangling the data in SQL, it will be of great importance to specifically include only those NA outcomes that correspond to no offense (arrest_made = 0, citation_issued = 0, and warning_issued = 0) while excluding all other cases in which outcome is NA.
+
+```{r}
+#| echo: false
+
+Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
+
+con_traffic <- DBI::dbConnect(
+
+  RMariaDB::MariaDB(),
+
+  dbname = "traffic",
+
+  host = Sys.getenv("TRAFFIC_HOST"),
+
+  user = Sys.getenv("TRAFFIC_USER"),
+
+  password = Sys.getenv("TRAFFIC_PWD")
+
+)
+
+```
+
+### San Francisco
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| output.var: "SF_table"
+--| code-summary: "See SQL Code"
+
+WITH outcome_summary AS (SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_san_francisco_2020_04_01
+WHERE 
+  subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND 
+  (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC)
+
+SELECT 
+  subject_race, 
+  'arrest' AS outcome, 
+  arrest_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'citation' AS outcome, 
+  citation_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'warning' AS outcome, 
+  warning_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'no offense' AS outcome, 
+  no_offense_pct AS percentage 
+FROM outcome_summary
+
+ORDER BY subject_race;
+
+
+
+```
+
+```{r fig1, fig.cap = "Figure 1: Proportion of Traffic Stop Outcomes by Race in San Francisco, CA."}
+#| fig-width: 11
+#| fig-height: 8
+#| code-summary: "See Graph Code"
+
+library('tidyverse')
+
+SF_table |>
+  ggplot(aes(x = fct_reorder(subject_race, percentage, .desc = TRUE), y = percentage, fill = outcome)) +
+  geom_bar(position = "fill", stat = "identity") +
+  labs(
+        title = "Proportion of Traffic Stop Outcomes by Race in San Francisco, CA",
+        subtitle = "Based on the ca_san_francisco_2020_04_01 table from the Stanford Open Policing Project.",
+        x = "Race", 
+        y = "Proportion of Outcome"
+        ) +
+  scale_x_discrete(labels = c(
+                              "asian/pacific islander" = "Asian/Pacific Islander", 
+                              "black" = "Black", 
+                              "hispanic" = "Hispanic", 
+                              "white" = "White"
+                              )) +
+  scale_fill_manual(
+    name = "Outcome",
+    values = c(
+      "arrest" = "#F8766D",
+      "citation" = "#619CFF",
+      "no offense" = "#00BFC4",
+      "warning" = "#DB72FB"
+    ),
+    labels = c("Arrest", "Citation", "No Offense", "Warning")) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 16), 
+    plot.subtitle = element_text(size = 14), 
+    axis.title = element_text(face = "bold", size = 14), 
+    axis.text = element_text(size = 13)
+    )
+
+```
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| label: sf-traffic-outcomes
+--| tbl-cap: "Table 1: Summary of Traffic Stop Outcomes by Race in San Francisco, CA."
+--| code-summary: "See SQL Table Code"
+
+SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_san_francisco_2020_04_01
+WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC;
+
+```
+
+ 
+
+Figure 1 above displays a stacked bar chart of the proportion of each traffic stop outcome by race in San Francisco, CA, while Table 1 provides the corresponding numerical summary of the counts and percentages of traffic stop outcomes across the racial groups in San Francisco. From Figure 1, we observe that across all four selected racial groups, citations appear to be the most common outcome, with the Asian/Pacific Islander group having the highest proportion of citations (0.7830), while the Black group has the lowest proportion of citations (0.5495). On the other hand, across all four selected racial groups, receiving no offense was one of the least common outcomes, with the Hispanic group having the highest proportion of no offense outcomes (0.0426), while the Asian/Pacific Island group has the lowest (0.0061). Additionally, the White group had a total of 372,318 traffic stops, approximately two to three times higher than the total number of traffic stops for the other selected racial groups. Lastly, we also observe from Figure 1 and Table 1 that Black individuals received warnings and arrests from law enforcement at higher proportions (0.3991 and 0.0233, respectively) than all other selected racial groups. Overall, these findings suggest that disparities do exist in the proportion of traffic stop outcomes across the Black, Hispanic, Asian/Pacific Islander, and White groups.
+
+### San Diego
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| output.var: "SD_table"
+--| code-summary: "See SQL Code"
+
+WITH outcome_summary AS (SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_san_diego_2020_04_01
+WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC)
+
+SELECT 
+  subject_race, 
+  'arrest' AS outcome, 
+  arrest_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'citation' AS outcome, 
+  citation_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'warning' AS outcome, 
+  warning_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'no offense' AS outcome, 
+  no_offense_pct AS percentage 
+FROM outcome_summary
+
+ORDER BY subject_race;
+
+```
+
+```{r fig2, fig.cap = "Figure 2: Proportion of Traffic Stop Outcomes by Race in San Diego, CA."}
+#| fig-width: 11
+#| fig-height: 8
+#| code-summary: "See Graph Code"
+
+SD_table |>
+  ggplot(aes(x = fct_reorder(subject_race, percentage, .desc = TRUE), y = percentage, fill = outcome)) +
+  geom_bar(position = "fill", stat = "identity") +
+  labs(
+        title = "Proportion of Traffic Stop Outcomes by Race in San Diego, CA",
+        subtitle = "Based on the ca_san_diego_2020_04_01 table from the Stanford Open Policing Project.",
+        x = "Race", 
+        y = "Proportion of Outcome"
+        ) +
+  scale_x_discrete(labels = c(
+                              "asian/pacific islander" = "Asian/Pacific Islander", 
+                              "black" = "Black", 
+                              "hispanic" = "Hispanic", 
+                              "white" = "White"
+                              )) +
+  scale_fill_manual(
+    name = "Outcome",
+    values = c(
+      "arrest" = "#F8766D",
+      "citation" = "#619CFF",
+      "no offense" = "#00BFC4",
+      "warning" = "#DB72FB"
+    ),
+    labels = c("Arrest", "Citation", "No Offense", "Warning")) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 16), 
+    plot.subtitle = element_text(size = 14), 
+    axis.title = element_text(face = "bold", size = 14), 
+    axis.text = element_text(size = 13)
+    )
+
+```
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| label: sd-traffic-outcomes
+--| tbl-cap: "Table 2: Summary of Traffic Stop Outcomes by Race in San Diego, CA."
+--| code-summary: "See SQL Table Code"
+
+SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_san_diego_2020_04_01
+WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC;
+
+```
+
+\
+
+Figure 2 above displays a stacked bar chart of the proportion of each traffic stop outcome by race in San Diego, CA, while Table 2 provides the corresponding numerical summary of the counts and percentages of traffic stop outcomes across the racial groups in San Diego. From Figure 2, we observe that across all four selected racial groups, citations continue to be the most common outcome, with the White and Hispanic groups both having the highest proportion of citations (\~0.64 each), while the Black group has the lowest proportion of citations (0.5109). Additionally, across all four selected racial groups, receiving no offense remains one of the least common outcomes, with the Black group having the highest proportion of no offense outcomes (0.0544), while the White group has the lowest (0.0124). Lastly, from Figure 2 and Table 2 we also observe that Black individuals received warnings and arrests from law enforcement at higher proportions than all other selected racial groups (0.4134 and 0.0213, respectively). Overall, these findings suggest that disparities do exist in the proportion of traffic stop outcomes across the Black, Hispanic, Asian/Pacific Islander, and White groups.
+
+### Stockton
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| output.var: "Stockton_table"
+--| code-summary: "See SQL Code"
+
+WITH outcome_summary AS (SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_stockton_2020_04_01
+WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC)
+
+SELECT 
+  subject_race, 
+  'arrest' AS outcome, 
+  arrest_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'citation' AS outcome, 
+  citation_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'warning' AS outcome, 
+  warning_pct AS percentage 
+FROM outcome_summary
+
+UNION
+
+SELECT 
+  subject_race, 
+  'no offense' AS outcome, 
+  no_offense_pct AS percentage 
+FROM outcome_summary
+
+ORDER BY subject_race;
+
+
+```
+
+```{r fig3, fig.cap = "Figure 3: Proportion of Traffic Stop Outcomes by Race in Stockton, CA."}
+#| fig-width: 11
+#| fig-height: 8
+#| code-summary: "See Graph Code"
+
+Stockton_table |>
+  ggplot(aes(x = fct_reorder(subject_race, percentage), y = percentage, fill = outcome)) +
+  geom_bar(position = "fill", stat = "identity") +
+  labs(
+        title = "Proportion of Traffic Stop Outcomes by Race in Stockton, CA",
+        subtitle = "Based on the ca_stockton_2020_04_01 table from the Stanford Open Policing Project.",
+        x = "Race", 
+        y = "Proportion of Outcome"
+        ) +
+  scale_x_discrete(labels = c(
+                              "asian/pacific islander" = "Asian/Pacific Islander", 
+                              "black" = "Black", 
+                              "hispanic" = "Hispanic", 
+                              "white" = "White"
+                              )) +
+  scale_fill_manual(
+    name = "Outcome",
+    values = c(
+      "arrest" = "#F8766D",
+      "citation" = "#619CFF",
+      "no offense" = "#00BFC4",
+      "warning" = "#DB72FB"
+    ),
+    labels = c("Arrest", "Citation", "No Offense", "Warning")) +  
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 16), 
+    plot.subtitle = element_text(size = 14), 
+    axis.title = element_text(face = "bold", size = 14), 
+    axis.text = element_text(size = 13)
+    )
+
+```
+
+```{sql}
+--| connection: con_traffic
+--| max.print: -1
+--| label: stockton-traffic-outcomes
+--| tbl-cap: "Table 3: Summary of Traffic Stop Outcomes by Race in Stockton, CA."
+--| code-summary: "See SQL Table Code"
+
+SELECT 
+  subject_race,
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
+  SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
+  SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+  COUNT(*) AS total_stops,
+  ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
+  ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
+  ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
+  ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+FROM ca_stockton_2020_04_01
+WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+GROUP BY subject_race
+ORDER BY arrest_pct DESC;
+
+```
+
+\
+
+Figure 3 above displays a stacked bar chart of the proportion of each traffic stop outcome by race in Stockton, CA, while Table 3 provides a numerical summary of the counts and percentages of traffic stop outcomes across the racial groups in Stockton. Based on the figure and table, we observe that across all four selected racial groups, warnings appear to be the most common outcome, with the Black group having the highest proportion of warnings (0.6298), while the White group has the lowest proportion of warnings (0.5008). Furthermore, across all four selected racial groups, receiving no offense is the least common outcome, with the Hispanic group having the highest proportion of no offense outcomes (0.0021), while the Asian/Pacific Islander and White groups have the lowest (0.0011). As is evident from the observations above, an outcome of no offense was rare across all four selected racial groups. This rarity of the no offense outcome may also help explain why warning outcomes were more common across all racial groups in Stockton than in San Francisco or San Diego, as drivers who might otherwise have received a no offense outcome---like in San Francisco or San Diego---may instead have received a warning, which is the next least severe outcome. Lastly, from Figure 3 and Table 3 we also observe that Black individuals were arrested by law enforcement at higher proportions (0.0153) than all other selected racial groups. In all, these findings continue to suggest that disparities do exist in the proportion of traffic stop outcomes across the selected race groups and California cities.
+
+## Conclusion
+
+Using traffic stop data from the Stanford Open Policing Project [@pierson2020] and SQL techniques, this project explored racial disparities in police traffic stop outcomes across three California cities (San Francisco, San Diego, and Stockton) and four racial groups (Black, Asian/Pacific Islander, Hispanic, and White). Specifically, this project analyzed the proportions of the most severe outcomes recorded for each traffic stop (arrest, citation, warning, or no offense) across the four racial group and within each of the three California cities.
+
+Overall, the findings from our figures and tables suggest that disparities do exist in the proportions of traffic stop outcomes across the selected racial groups, with some differences also observed across the three California cities. In particular, we found that:
+
+- Citations were the most common traffic stop outcome across all racial groups in both San Francisco and San Diego, while warnings were the most common traffic stop outcome across all racial groups in Stockton.
+
+- The no offense outcome (i.e, no police action taken) was rarely given across all racial groups in Stockton, and was more common in San Francisco and San Diego.
+
+- In all three California cities, Black drivers had the highest arrest proportion from all the selected racial groups.
+
+Having stated these observations, it is important to end by recognizing that although this analysis identifies disparities in traffic stop outcomes across racial groups and California cities, it ultimately can not establish a definitive or causal explanations for them.
