@@ -450,3 +450,10 @@ Overall, the findings from our figures and tables suggest that disparities do ex
 - In all three California cities, Black drivers had the highest arrest proportion from all the selected racial groups.
 
 Having stated these observations, it is important to end by recognizing that although this analysis identifies disparities in traffic stop outcomes across racial groups and California cities, it ultimately can not establish a definitive or causal explanations for them.
+
+
+```{r}
+#| echo: false
+
+DBI::dbDisconnect(con_traffic, shutdown = TRUE)
+```
