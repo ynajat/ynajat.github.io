@@ -1,45 +1,55 @@
 ---
-title: "Analysis of Astronaut Mission Duration per Decade and for U.S. vs. U.S.S.R./Russia"
+title: "Analysis of Astronaut Mission Durations Over Six Decades (1960s–2010s)"
 author: Yousif Najat
 date: September 29, 2026
 format: 
     html:
       code-fold: true
-      code-summary: "Code"
+      code-summary: "See Code"
 toc: false
 execute: 
   warning: false
   message: false
+bibliography: references.bib
 ---
 
-## Background & Data
+## Introduction
 
 The Astronaut dataset contains publicly available information about astronauts who participated in space missions prior to January 15, 2020. The dataset provides information about each astronaut, including their name, sex, nationality, year of selection, date of birth, and more. It also includes information about each mission completed by each astronaut, such as the year of the mission, extravehicular activity (EVA) duration, mission duration, and more.
 
+In this visualization, the Astronaut dataset will be used to visualize how astronaut mission durations have changed over six decades (1960s–2010s).
 
 ## Data Visualization
 
-```{r}
+```{r fig1, fig.cap = "Figure 1: Trends in astronaut mission duration (in hours) over six decades (1960s-2010s), illustrating an overall increase in mission duration over time."}
 #| fig-width: 11
 #| fig-height: 8
 
+# Load R packages.
+
 library(tidyverse)
+
+# Load Astronaut dataset into environment.
 
 astronauts <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-14/astronauts.csv')
 
+# Sort missions into decades.
+
 astronaut_tidy <- astronauts |> 
-    mutate(year_of_mission = 10 * (year_of_mission %/% 10),
-    year_of_mission = factor(year_of_mission))
+    mutate(decade = 10 * (year_of_mission %/% 10),     # Create a column, decade, that details what decade year_of_mission is in
+    decade = factor(decade))
+
+# Visualize duration of mission (in hours) across the six decades through boxplots. 
 
 dec_boxplots <- astronaut_tidy |> 
-    ggplot(aes(x = year_of_mission, y = hours_mission, color = year_of_mission, fill = year_of_mission)) +
+    ggplot(aes(x = decade, y = hours_mission, color = decade, fill = decade)) +
     geom_boxplot(alpha = 0.5, size = 0.8, outlier.size = 1.1, show.legend = FALSE) +
     scale_y_log10() +
     labs(
         x = "Decade of Mission",
         y = "Duration of Mission in Hours",
-        title = "Duration of Astronaut Missions over Decades",
-        subtitle = "Each observation represents an astronaut."
+        title = "Duration of Astronaut Missions over Six Decades (1960s-2010s)",
+        subtitle = "Each observation (dot) represents an astronaut."
     ) +
     theme_minimal() +
     theme(
@@ -51,34 +61,10 @@ dec_boxplots <- astronaut_tidy |>
 
 dec_boxplots
 
-country_boxplots <- astronaut_tidy |> 
-    filter(nationality %in% c("U.S.", "U.S.S.R/Russia")) |> 
-    ggplot(aes(x = year_of_mission, y = hours_mission, color = nationality, fill = nationality)) +
-    geom_boxplot(alpha = 0.5, size = 0.75, outlier.size = 1.1) +
-    scale_y_log10() +
-    labs(
-        x = "Decade of Mission",
-        y = "Duration of Mission in Hours",
-        title = "U.S. vs. U.S.S.R./Russia: Astronaut Mission Duration Over Time",
-        subtitle = "Each observation represents an astronaut.",
-        color = "Country",
-        fill = "Country"
-    ) +
-    theme_light() +
-    theme(
-        plot.title = element_text(face = "bold", size = 16), 
-        axis.title = element_text(face = "bold", size = 13),
-        axis.text.x = element_text(face = "bold", size = 11.5),
-        axis.text.y = element_text(face = "bold", size = 11.5)
-    )
-
-country_boxplots
-
 ```
 
-From the visuals above, we observe that the median amount of time spent in space by astronauts during a mission increased overall from the 1960s to the 2010s, with the longest mission being completed in the 1990s by a Russian astronaut. Moreover, based on the boxplots comparing U.S. and U.S.S.R./Russia mission durations, we observe that from the 1980s to the 2000s, U.S.S.R./Russian astronauts had a higher median mission duration than U.S. astronauts.
-
+From Figure 1 above, we observe that the median amount of time spent in space by astronauts during a mission generally increased from the 1960s to the 2010s, with the longest astronaut mission occurring in the 1990s and the shortest occurring in the 1980s. Additionally, mission durations during the 1980s, 1990s, and 2000s appear to have exhibited greater variability from their median mission time than all other decades. Lastly, we observe that in the 2010s, the median mission duration was higher than in all other decades. 
 
 ## Data Source 
 
-The Astronuat dataset was provided by TidyTuesday as part of the **July 14, 2020 TidyTuesday dataset**, and can be accessed [here](https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-14/readme.md). According to TidyTuesday, the dataset was originally obtained from Mariya Stavnichuk and Tatsuya Corlett, who combined primary data sources—such as data from official state agencies—with secondary data sources, such as third-party websites, to construct the dataset. Accessing Stavnichuk's and Corlett's dataset can be done [here](https://data.mendeley.com/datasets/86tsnnbv2w/1).
+The Astronaut dataset was provided by TidyTuesday as part of the **July 14, 2020 TidyTuesday dataset**, and can be accessed [here](https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-14/readme.md). According to TidyTuesday, the dataset was originally obtained from Mariya Stavnichuk and Tatsuya Corlett's Astronaut Database [@astronautdataset], which was compiled using both primary sources (e.g. from government agencies) and secondary sources (e.g. third-party websites) on astronaut missions. Additionally, credit is given to Georgios Karamanis for his work in preparing the dataset for TidyTuesday.

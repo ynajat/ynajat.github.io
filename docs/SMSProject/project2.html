@@ -63,7 +63,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -165,12 +184,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">SMS Messages</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../t-testproj.html">
+    <a class="dropdown-item" href="../t-testproj.qmd">
  <span class="dropdown-text">t-Test Simulations</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../ethicsproject.html">
  <span class="dropdown-text">Ethics of Web Scraping</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sqlproject.html">
+ <span class="dropdown-text">Stanford Open Policing Project (SQL)</span></a>
   </li>  
     </ul>
   </li>
@@ -233,227 +256,359 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Thus, it is natural to wonder: What exactly characterizes spam messages? What linguistic patterns might be more prominent in spam messages compared to legitimate ones? And how can we use this knowledge to better distinguish between spam and legitimate messages?</p>
 <p>These are some of the questions this project seeks to tackle.</p>
 </section>
-<section id="data-data-source" class="level1">
-<h1>Data &amp; Data Source</h1>
-<p>The SMS Spam Collection dataset contains 5,572 tagged SMS messages that have been collected for the purpose of SMS Spam research. Each message in the dataset is tagged as either ham—a legitimate message—or spam, to distinguish between the message types. Moreover, as we can observe from the bar chart below, less than 1,000 messages in the dataset are spam while all other messages are ham (legitimate messages).</p>
+<section id="exploring-the-distribution-of-sms-message-types-in-the-sms-spam-collection-dataset" class="level1">
+<h1>Exploring the Distribution of SMS Message Types in the SMS Spam Collection Dataset</h1>
+<p>The SMS Spam Collection dataset contains 5,572 tagged SMS messages that have collected from a variety of sources (see the Data Source section below for more information) for the purpose of SMS Spam research. Each message in the dataset is tagged as either ham—a legitimate message—or spam, to distinguish between the SMS message types. However, how are these message types distributed in the dataset?</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringi)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggmosaic)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Import dataset</span></span>
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load R packages.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringi)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggmosaic)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"spam.csv"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Import dataset into environment.</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="st">"v1"</span>, <span class="st">"v2"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">Label =</span> v1, <span class="at">Message =</span> v2)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Original dataset includes characters that R does not recongize, so let's change all such character to '`' which has no instances in the original dataset.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"spam.csv"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="st">"v1"</span>, <span class="st">"v2"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">Label =</span> v1, <span class="at">Message =</span> v2)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">iconv</span>(Message, <span class="at">from =</span> <span class="st">""</span>, <span class="at">to =</span> <span class="st">"UTF-8"</span>, <span class="at">sub =</span> <span class="st">"`"</span>), <span class="at">Label =</span> <span class="fu">factor</span>(Label, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"spam"</span>, <span class="st">"ham"</span>)))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Original dataset includes characters that R does not recongize, so let's change all such characters to '' which removes them from the data.</span></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># From dataset, how many messages are ham vs spam?</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>sms_bar <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Label)) <span class="sc">+</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="fu">aes</span>(<span class="at">fill =</span> Label)) <span class="sc">+</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Observations By Message Type"</span>, <span class="at">x =</span> <span class="st">"Message Type"</span>, <span class="at">y =</span> <span class="st">"Count"</span>) <span class="sc">+</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>sms_bar</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>sms <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">Message =</span> <span class="fu">iconv</span>(Message, <span class="at">from =</span> <span class="st">""</span>, <span class="at">to =</span> <span class="st">"UTF-8"</span>, <span class="at">sub =</span> <span class="st">""</span>), </span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="at">Label =</span> <span class="fu">factor</span>(Label, </span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"spam"</span>, <span class="st">"ham"</span>))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co"># From dataset, how many messages are ham vs spam?</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>sms_bar <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Label)) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="fu">aes</span>(<span class="at">fill =</span> Label)) <span class="sc">+</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Number of Observations by Message Type"</span>, </span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Message Type"</span>, </span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Count"</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), </span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>sms_bar</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="project2_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="768"></p>
+<p><img src="project2_files/figure-html/fig2-1.png" class="img-fluid figure-img" width="768"></p>
+<figcaption>Figure 2: Number of spam and ham messages in the SMS Spam Collection dataset used in this project. As shown, the dataset contains considerably more ham messages than spam messages.</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The dataset used in this project was downloaded from <a href="https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset">Kaggle</a>; however, the original dataset was obtained from the UC Irvine Machine Learning Repository and can be found at the citation below:</p>
-<p>Almeida, Tiago and Jos Hidalgo. “SMS Spam Collection.” UCI Machine Learning Repository, 2011, https://doi.org/10.24432/C5CC84.</p>
-<p>The dataset is also available in the GitHub repository for this website.</p>
+<p>As we can observe from Figure 2, less than 1,000 messages in the SMS Spam Collection dataset are spam while all other messages are ham (legitimate messages).</p>
 </section>
-<section id="analysis-characterizing-sms-spam-messages" class="level1">
-<h1>Analysis: Characterizing SMS Spam Messages</h1>
+<section id="analysis-characterizing-sms-spam-messages-through" class="level1">
+<h1>Analysis: Characterizing SMS Spam Messages Through:</h1>
+<section id="message-length" class="level2">
+<h2 class="anchored" data-anchor-id="message-length">1. Message Length</h2>
+<p>Let’s begin to characterize spam messages by examining whether differences exist in message length between spam and ham messages. In this analysis, message length will be defined as the total number of characters in a message, including spaces.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize message length (includes spaces) per message type</span></span>
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize message length (including spaces) by message type.</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>sms_box <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Label, <span class="at">y =</span> <span class="fu">str_length</span>(Message))) <span class="sc">+</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(<span class="at">color =</span> Label), <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Distribution of Message Length By Message Type"</span>, <span class="at">x =</span> <span class="st">"Message Type"</span>, <span class="at">y =</span> <span class="st">"Length of Message"</span>) <span class="sc">+</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>sms_box</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> Label, </span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="fu">str_length</span>(Message))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_boxplot</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">aes</span>(<span class="at">color =</span> Label), </span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Message Length by Message Type"</span>, </span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">subtitle =</span> <span class="st">"Each observation (dot) is a message."</span>, </span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Message Type"</span>, </span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Total Number of Characters in Message"</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), </span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>sms_box</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="project2_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1056"></p>
+<p><img src="project2_files/figure-html/fig3-1.png" class="img-fluid figure-img" width="1056"></p>
+<figcaption>Figure 3: Boxplot of message length by message type. As can be seen, spam messages have a higher median message length than ham messages, based on our data.</figcaption>
 </figure>
 </div>
 </div>
+</div>
+<p>Let’s also extract the median message length for each of the message types.</p>
+<div class="cell">
 <details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's find the median message length for each message type</span></span>
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's find the median message length for each message type.</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>sms <span class="sc">|&gt;</span> </span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>median_length <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Label) <span class="sc">|&gt;</span> </span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">Median =</span> <span class="fu">median</span>(<span class="fu">str_length</span>(Message)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 2 × 2
-  Label Median
-  &lt;fct&gt;  &lt;int&gt;
-1 spam     149
-2 ham       52</code></pre>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Median Length of Message for ham: 52 Characters</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Median length of Message for spam: 149 Characters</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">Median =</span> <span class="fu">median</span>(<span class="fu">str_length</span>(Message)))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Median Length of Message for ham: 52 Characters.</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Median length of Message for spam: 149 Characters.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>When analyzing the boxplots and table above, we observe that spam messages have a higher median length of 149 characters compared to ham messages, which have a median length of 52 characters. Additionally, we also observe that the distribution of spam message lengths is less variable and more concentrated than that of ham messages.</p>
+<table class="caption-top table">
+<caption>Table 1: Median message length by message type.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Message Type</th>
+<th style="text-align: left;">Median Message Length</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Spam</td>
+<td style="text-align: left;">149</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ham</td>
+<td style="text-align: left;">52</td>
+</tr>
+</tbody>
+</table>
+<p>Based on Figure 3 and Table 1, we observe that spam messages have a higher median length of 149 characters compared to ham messages, which have a median length of 52 characters. Additionally, we also observe that the distribution of spam message lengths is less variable and more concentrated than that of ham messages.</p>
+</section>
+<section id="proportion-of-spam-associated-words" class="level2">
+<h2 class="anchored" data-anchor-id="proportion-of-spam-associated-words">2. Proportion of Spam-Associated Words</h2>
+<p>Now, let’s explore the proportion of messages containing specific spam-associated words across the two message types to better characterize spam messages. As commonly known, spam messages often use promotional language and action verbs, such as Win, Congrats, Call, Cash, Claim, and so forth. We refer to such language as spam-associated words.</p>
+<p>In this part of our analysis, we will focus on understanding the proportion of the following 13 spam-associated words across the two message types: XXX, Win, Urgent, Reply, Prize, Private, Now, Free, Congrats, Claim, Cash, Call, and Activate.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize the proporation of "spam" words by message types. </span></span>
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Using our sms data and regular expressions, let's detect which messages contain at least one instance of any of the following 13 spam-associated words. </span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sms_words <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span>  <span class="co"># Make all messages lowercase such that we select our words of interest no matter their case. </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">Free =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bfree</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Win =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bwin</span><span class="sc">\\</span><span class="st">b|</span><span class="sc">\\</span><span class="st">bwon</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Claim =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bclaim</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Urgent =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">burgent</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprize</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">Call =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcall</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">Now =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bnow</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">Reply =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">breply</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">Congrats =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcongrats</span><span class="sc">\\</span><span class="st">b | </span><span class="sc">\\</span><span class="st">bcongratulation(s)?</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">Activate =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bactivate</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">Private =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprivate</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">Cash =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcash</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">XXX =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bxxx</span><span class="sc">\\</span><span class="st">b"</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    ) </span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>sms_word <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    sms_words, </span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    Free<span class="sc">:</span>XXX, </span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Word"</span>, </span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Contains"</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize the proportion of occurance of the 13 selected spam-associated words across message type through a mosaic plot. </span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>sms_word <span class="sc">|&gt;</span> </span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(Contains) <span class="sc">|&gt;</span> </span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(Label, Word) <span class="sc">|&gt;</span> </span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_mosaic</span>(<span class="fu">aes</span>(<span class="at">x =</span> Word, </span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> Label, </span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        <span class="at">weight =</span> n)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.10</span>)) <span class="sc">+</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Proportion of Spam-Associated Words by Message Type"</span>, </span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>        <span class="at">subtitle =</span> <span class="fu">str_wrap</span>(<span class="st">"Each side column's widths on the y-axis represents the relative frequency of that word in the dataset, while the colored areas show the proportion of messages containing the word per message type."</span>, </span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>        <span class="at">width =</span> <span class="dv">100</span>), </span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Proportion of Messages"</span>, </span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"Message Type"</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), </span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>)</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project2_files/figure-html/fig5-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Figure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, wheras XXX and Now appear in greater proportions in ham messages.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Figure 5 above illustrates the proportion of spam and ham messages containing each spam-associated word, while also providing information about the relative frequency of each word in the dataset. As can be observed from the plot, more spam messages than ham messages contain the words: <strong>Win</strong>, <strong>Urgent</strong>, <strong>Reply</strong>, <strong>Prize</strong>, <strong>Private</strong>, <strong>Free</strong>, <strong>Claim</strong>, <strong>Cash</strong>, <strong>Call</strong>, and <strong>Activate</strong>. Additionally, the words <strong>Call</strong>, <strong>Free</strong>, <strong>Win</strong>, <strong>Relpy</strong>, and <strong>Claim</strong>, have higher relative frequencies than other the words, suggesting that these words are not only associated with spam messages but are also more commonly used across spam messages. Interestingly, the words <strong>Now</strong>, <strong>XXX</strong>, and <strong>Congrats/Congratulations</strong> appear more frequently in ham messages than spam messages, suggesting that these words may not be as useful in distinguishing between spam and ham messages.</p>
+</section>
+<section id="differences-in-mean-number-of-repeats-per-message-for-selected-words-and-symbols" class="level2">
+<h2 class="anchored" data-anchor-id="differences-in-mean-number-of-repeats-per-message-for-selected-words-and-symbols">3. Differences in Mean Number of Repeats Per Message for Selected Words and Symbols</h2>
+<p>Another way to characterize spam messages is to analyze the frequency with which certain symbols or words are repeated across the two message types to identify those that are more frequently repeated in spam messages than in ham messages. Hence, in this part of our analysis, the average number of repeats for the following selected symbols and words will be compared across the two message types: !, Call, Free, Prize, Cash, Win, and $.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Using our sms data and regular expressions, let's count the number of repeitions of each selected word/symbol for each message.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>sms_duplicates <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span> <span class="co"># Make all messages lowercase such that we count our words of interest no matter their case. </span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">Exclam =</span> <span class="fu">str_count</span>(Message, <span class="st">"!"</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Money =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">$"</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Free =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bfree</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Win =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bwin</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">Cash =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcash</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">Call =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcall</span><span class="sc">\\</span><span class="st">b"</span>),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprize</span><span class="sc">\\</span><span class="st">b"</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>sms_dups <span class="ot">&lt;-</span> sms_duplicates <span class="sc">|&gt;</span> </span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        Exclam<span class="sc">:</span>Prize, </span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">names_to =</span> <span class="st">"Expression"</span>, </span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="at">values_to =</span> <span class="st">"Contains"</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize the mean repetition of specific symbols and words by message types through a dumbbell graph.</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>sms_dup_viz <span class="ot">&lt;-</span> sms_dups <span class="sc">|&gt;</span> </span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Label, Expression) <span class="sc">|&gt;</span> </span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">Mean_Repeats =</span> <span class="fu">mean</span>(Contains)) <span class="sc">|&gt;</span> </span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Expression =</span> <span class="fu">fct_relevel</span>(<span class="fu">factor</span>(Expression), <span class="fu">c</span>(<span class="st">"Exclam"</span>, <span class="st">"Call"</span>, <span class="st">"Free"</span>, <span class="st">"Prize"</span>, <span class="st">"Cash"</span>, <span class="st">"Win"</span>, <span class="st">"Money"</span>))) <span class="sc">|&gt;</span> </span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> Mean_Repeats, </span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> Expression)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        <span class="fu">aes</span>(<span class="at">color =</span> Label), </span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="fu">str_wrap</span>(<span class="st">"Difference in Mean Number of Repeats for Selected Words and Symbols Across Message Types"</span>, <span class="at">width =</span> <span class="dv">80</span>), </span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Mean Number of Repeats Per Message"</span>, </span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="st">"Message Type"</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.10</span>)) <span class="sc">+</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Exclam"</span> <span class="ot">=</span> <span class="st">"!"</span>, <span class="st">"Money"</span> <span class="ot">=</span> <span class="st">"$"</span>)) <span class="sc">+</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), </span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>        <span class="at">legened.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>)</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>sms_dup_viz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project2_files/figure-html/fig6-1.png" class="img-fluid figure-img" width="1056"></p>
+<figcaption>Figure 6: Dumbbell plot depicting differences across spam and ham messages in the average number of repetitions per message of selected words and symbols. As observed, ! has the largest difference in the mean number of repetitions per message between the two message types, while $ has the smallest difference. This suggests that the frequency at which $ is repeated in a message may not be particularly useful in distinguishing between spam and ham messages.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>From Figure 6 above, we start to understand the relationship between the repetition of specific words/symbol and message type. More specifically, we observe that spam messages have a far higher average number of repetitions for <strong>!</strong>, <strong>Call</strong>, <strong>Free</strong> than ham messages—although this was also the general trend observed across all the selected symbols and words but to a lesser degree than the three listed. This suggests that the number of repetitions of <strong>!</strong>, <strong>Call</strong>, <strong>Free</strong> may be particularly useful in determining if a message is spam or ham.</p>
+</section>
+<section id="monetary-values-used-in-messages" class="level2">
+<h2 class="anchored" data-anchor-id="monetary-values-used-in-messages">4. Monetary Values Used in Messages</h2>
+<p>Lastly, to further characterize spam messages, we can also investigate the distribution of monetary values used across both spam and ham messages, with the goal of identifying specific values that appear more frequently in spam messages than in ham messages. Hence, this will be the focus of this final section of our anaylsis.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>See Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Using our sms data, regular expressions, and lookarounds, let's extract the numeric values that are either preceded or followed by the words "pounds" or "prize" or the symbol "$" from each message containing these words or symbols.</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>sms_words <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span> </span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">Free =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bfree</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Win =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bwin</span><span class="sc">\\</span><span class="st">b|</span><span class="sc">\\</span><span class="st">bwon</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Claim =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bclaim</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Urgent =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">burgent</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprize</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">Call =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcall</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">Now =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bnow</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">Reply =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">breply</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">Congrats =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcongrats</span><span class="sc">\\</span><span class="st">b | </span><span class="sc">\\</span><span class="st">bcongratulation(s)?</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">Activate =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bactivate</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">Private =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprivate</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">Cash =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcash</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">XXX =</span> <span class="fu">str_detect</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bxxx</span><span class="sc">\\</span><span class="st">b"</span>)</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    ) </span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>sms_word <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(sms_words, Free<span class="sc">:</span>XXX, <span class="at">names_to =</span> <span class="st">"Word"</span>, <span class="at">values_to =</span> <span class="st">"Contains"</span>)</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>sms_word <span class="sc">|&gt;</span> </span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(Contains) <span class="sc">|&gt;</span> </span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(Label, Word) <span class="sc">|&gt;</span> </span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_mosaic</span>(<span class="fu">aes</span>(<span class="at">x =</span> Word, <span class="at">fill =</span> Label, <span class="at">weight =</span> n)) <span class="sc">+</span></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.10</span>)) <span class="sc">+</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Proportion of Spam-Associated Words by Message Type"</span>, <span class="at">subtitle =</span> <span class="fu">str_wrap</span>(<span class="st">"Each side column's widths on the y-axis represents the relative frequency of that word in the dataset, while the colored areas show the proporation of messages containing the word per message type."</span>, <span class="at">width =</span> <span class="dv">100</span>), <span class="at">y =</span> <span class="st">"Proporation of Messages"</span>, <span class="at">fill =</span> <span class="st">"Message Type"</span>) <span class="sc">+</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>sms_moneys <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span>  <span class="co"># Make all messages lowercase such that we count our words of interest no matter their case. </span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Pounds =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}(?= pounds)"</span>)), <span class="co"># Note that we are only extracting the first instance of a monetary value</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Money =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"(?&lt;=</span><span class="sc">\\</span><span class="st">$)</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}"</span>)),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}(?= prize)"</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">|&gt;</span> </span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        Pounds<span class="sc">:</span>Prize, </span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">names_to =</span> <span class="st">"Expression"</span>, </span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">values_to =</span> <span class="st">"Number"</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        ) <span class="co"># Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize monetary values used in messages by message type.</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>sms_money_viz <span class="ot">&lt;-</span> sms_moneys <span class="sc">|&gt;</span>  </span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> Number, </span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> Label)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(<span class="sc">~</span>Label) <span class="sc">+</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Monetary Values Used in Messages by Message Type"</span>, </span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        <span class="at">subtitle =</span> <span class="fu">str_wrap</span>(<span class="st">'Any numeric values preceding the words "pounds" and "prize" (regardless of case), as well as any values following the "$" symbol, were considered monetary values. Only the first instance of a monetary value was extracted from each message.'</span>, <span class="at">width =</span> <span class="dv">130</span>), </span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Monetary Value"</span>, </span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Count"</span>, </span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>        <span class="at">fill =</span> <span class="st">"Message Type"</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), </span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>        <span class="at">legened.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>)</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>sms_money_viz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="project2_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="project2_files/figure-html/fig7-1.png" class="img-fluid figure-img" width="1056"></p>
+<figcaption>Figure 7: Histogram of monetary values and their respective counts across spam and ham messages. As can be seen, spam messages commonly featured a monetary value of 1,000, while ham messages lacked a common value. Additionally, note that numeric values followed by ‘pounds’ are included, as some messages in the SMS Spam Collection dataset were obtained from a U.K.-based forum (see the Data Source section below for more information).</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The mosaic plot above illustrates the proportion of spam and ham messages containing each spam-associated word, while also providing information about the relative frequency of each word in the dataset. As can be observed from the plot, more spam messages than ham messages contain the words: <strong>Win</strong>, <strong>Urgent</strong>, <strong>Reply</strong>, <strong>Prize</strong>, <strong>Private</strong>, <strong>Free</strong>, <strong>Claim</strong>, <strong>Cash</strong>, <strong>Call</strong>, and <strong>Activate</strong>. Additionally, the words <strong>Call</strong>, <strong>Free</strong>, <strong>Win</strong>, <strong>Relpy</strong>, and <strong>Claim</strong>, have higher relative frequencies than other the words, suggesting that these words are not only associated with spam messages but are also more commonly used across spam messages. Interestingly, the words <strong>Now</strong>, <strong>XXX</strong>, and <strong>Congrats/Congratulations</strong> appear more frequently in ham messages than spam messages, suggesting that these words may not be as useful in distinguishing between spam and ham messages.</p>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize repetition of specific symbols and words by message types. </span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>sms_duplicates <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">Exclam =</span> <span class="fu">str_count</span>(Message, <span class="st">"!"</span>),</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Money =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">$"</span>),</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Free =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bfree</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Win =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bwin</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">Cash =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcash</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">Call =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bcall</span><span class="sc">\\</span><span class="st">b"</span>),</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">str_count</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">bprize</span><span class="sc">\\</span><span class="st">b"</span>)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>sms_dups <span class="ot">&lt;-</span> sms_duplicates <span class="sc">|&gt;</span> </span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(Exclam<span class="sc">:</span>Prize, <span class="at">names_to =</span> <span class="st">"Expression"</span>, <span class="at">values_to =</span> <span class="st">"Contains"</span>)</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>sms_dup_viz <span class="ot">&lt;-</span> sms_dups <span class="sc">|&gt;</span> </span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Label, Expression) <span class="sc">|&gt;</span> </span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">Mean_Repeats =</span> <span class="fu">mean</span>(Contains)) <span class="sc">|&gt;</span> </span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Expression =</span> <span class="fu">fct_relevel</span>(<span class="fu">factor</span>(Expression), <span class="fu">c</span>(<span class="st">"Exclam"</span>, <span class="st">"Call"</span>, <span class="st">"Free"</span>, <span class="st">"Prize"</span>, <span class="st">"Cash"</span>, <span class="st">"Win"</span>, <span class="st">"Money"</span>))) <span class="sc">|&gt;</span> </span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Mean_Repeats, <span class="at">y =</span> Expression)) <span class="sc">+</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Label), <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="fu">str_wrap</span>(<span class="st">"Difference in Mean Number of Repeats for Selected Words and Symbols Across Message Types"</span>, <span class="at">width =</span> <span class="dv">80</span>), <span class="at">x =</span> <span class="st">"Mean Number of Repeats Per Message"</span>, <span class="at">color =</span> <span class="st">"Message Type"</span>) <span class="sc">+</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.10</span>)) <span class="sc">+</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Exclam"</span> <span class="ot">=</span> <span class="st">"!"</span>, <span class="st">"Money"</span> <span class="ot">=</span> <span class="st">"$"</span>)) <span class="sc">+</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legened.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>))</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>sms_dup_viz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="project2_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1056"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>From the graph above, we can start to understand the relationship between the repetition of specific words/symbol and message type. More specifically, we observe that spam messages have a far higher average number of repetitions for <strong>!</strong>, <strong>Call</strong>, <strong>Free</strong> than ham messages—although this was the general trend across all the selected symbols and words. This suggests that the number of repetitions of <strong>!</strong>, <strong>Call</strong>, <strong>Free</strong> may be particularly useful in determining if a message is spam or ham, as <strong>!</strong>, <strong>Call</strong>, <strong>Free</strong> have the greatest differences in average repetitions between the two message types.</p>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's visualize monetary values used in messages by message type.</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>sms_moneys <span class="ot">&lt;-</span> sms <span class="sc">|&gt;</span> </span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Message =</span> <span class="fu">str_to_lower</span>(Message)) <span class="sc">|&gt;</span> </span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Pounds =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}(?= pounds)"</span>)),</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">Money =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"(?&lt;=</span><span class="sc">\\</span><span class="st">$)</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}"</span>)),</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">Prize =</span> <span class="fu">parse_number</span>(<span class="fu">str_extract</span>(Message, <span class="st">"</span><span class="sc">\\</span><span class="st">d{0,3},?</span><span class="sc">\\</span><span class="st">d{1,3}(?= prize)"</span>))</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span> </span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(Pounds<span class="sc">:</span>Prize, <span class="at">names_to =</span> <span class="st">"Expression"</span>, <span class="at">values_to =</span> <span class="st">"Number"</span>)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>sms_money_viz <span class="ot">&lt;-</span> sms_moneys <span class="sc">|&gt;</span>  </span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Number, <span class="at">fill =</span> Label)) <span class="sc">+</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(<span class="sc">~</span>Label) <span class="sc">+</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Distribution of Monetary Values Used in Messages By Message Type"</span>, <span class="at">subtitle =</span> <span class="fu">str_wrap</span>(<span class="st">'Any values preceding the words "pounds" and "prize" (regardless of case), as well as any values following the "$" symbol, were considered monetary values.'</span>, <span class="at">width =</span> <span class="dv">130</span>), <span class="at">x =</span> <span class="st">"Monetary Value"</span>, <span class="at">y =</span> <span class="st">"Count"</span>, <span class="at">fill =</span> <span class="st">"Message Type"</span>) <span class="sc">+</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legened.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>))</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>sms_money_viz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="project2_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1056"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>As seen in the histograms above, the most common monetary value used in spam messages is 1000, with most spam messages (that contain a monetary value) containing monetary values around this amount. On the other hand, the monetary values in ham messages are all less than 1000 and scattered, with no clear and common monetary value. This may be due to the smaller number of observations of ham messages that contain monetary values as compared to spam messages, which also suggests that spam messages are more likely to contain monetary values than ham messages. Lastly, it is important to note that for values preceding “pounds,” the use of pounds as a unit of mass could also have been included as a monetary value, meaning that the “4” in a message stating “I want 4 pounds of apples” could have been extracted as a monetary value.</p>
+<p>As seen in the histograms above, 1,000 is the most frequently occurring monetary value among all first instances of a monetary value in spam messages. In fact, most spam messages (that contain a monetary value) contain monetary values around this amount. On the other hand, the first instances of monetary values in ham messages are all less than 1000 and scattered, with no clear and common monetary value. The following trend may be due to the smaller number of observations of ham messages that contain monetary values<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> as compared to spam messages, which also suggests that spam messages are more likely to contain monetary values than ham messages. Lastly, it is important to note that for values preceding “pounds,” the use of pounds as a unit of mass could also have been included as a monetary value, meaning that the “4” in a message stating “I want 4 pounds of apples” could have been extracted as a monetary value.</p>
+</section>
 </section>
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
@@ -466,11 +621,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><p>Containing monetary values of 1,000 or around 1,000.</p></li>
 </ul>
 <p>Therefore, by identifying the patterns and characteristics that distinguish spam messages from ham messages, our analysis has helped establish a clearer definition of spam messages and a general criteria for distinguishing between the two message types.</p>
+</section>
+<section id="data-source" class="level1">
+<h1>Data Source</h1>
+<p>The SMS Spam Collection dataset used in this project was downloaded from <a href="https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset">Kaggle</a>. However, the original dataset was obtained from the UC Irvine Machine Learning Repository <span class="citation" data-cites="sms_spam_collection_228">(<a href="#ref-sms_spam_collection_228" role="doc-biblioref">Almeida and Hidalgo 2011</a>)</span>.</p>
+<p>Additionally, the SMS Spam Collection dataset itself is a compilation of SMS messages that that have been extracted and sampled from four various sources <span class="citation" data-cites="sms_spam_collection_228">(<a href="#ref-sms_spam_collection_228" role="doc-biblioref">Almeida and Hidalgo 2011</a>)</span>:</p>
+<ol type="1">
+<li><p>The Grumbletext website: A U.K.-based forum where cell phone users publicly report SMS spam messages.</p></li>
+<li><p>NUS SMS Corpus: A collection of 10,000 legitimate messages collected for research by the Department of Computer Science at the National University of Singapore.</p></li>
+<li><p>Caroline Tag’s PhD Thesis.</p></li>
+<li><p>The SMS Span Corpus v.0.1 Big: Another collection of 1,324 publicly available SMS messages.</p></li>
+</ol>
+
 
 
 </section>
 
-</main> <!-- /main -->
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-sms_spam_collection_228" class="csl-entry" role="listitem">
+Almeida, Tiago, and Jos Hidalgo. 2011. <em><span>SMS Spam Collection</span></em>. UCI Machine Learning Repository.
+</div>
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>From sms_moneys, we observe that only 8 ham messages actually contained a monetary value as we have defined it.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

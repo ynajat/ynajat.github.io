@@ -201,6 +201,10 @@ window.Quarto = {
     <a class="dropdown-item" href="./ethicsproject.html">
  <span class="dropdown-text">Ethics of Web Scraping</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./sqlproject.html">
+ <span class="dropdown-text">Stanford Open Policing Project (SQL)</span></a>
+  </li>  
     </ul>
   </li>
 </ul>
@@ -385,7 +389,7 @@ window.Quarto = {
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    group2 <span class="ot">&lt;-</span> <span class="fu">func</span>(n)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Apply the two-sample t-test.</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">t.test</span>(group1, group2, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">t.test</span>(group1, group2, <span class="at">alternative =</span> <span class="st">"two.sided"</span>, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create function that will conduct the two-sample t-test 100,000 times given a specific group sample size (n) and a distribution to sample from (func).</span></span>
@@ -435,21 +439,21 @@ window.Quarto = {
 # Groups:   sample_size [6]
    sample_size func           NumTRUE TypeIRate
          &lt;dbl&gt; &lt;chr&gt;            &lt;int&gt;     &lt;dbl&gt;
- 1           3 ext_right_skew    3260    0.0326
- 2           3 mod_right_skew    3236    0.0324
- 3           3 rnorm             3407    0.0341
- 4          12 ext_right_skew    4669    0.0467
- 5          12 mod_right_skew    4736    0.0474
- 6          12 rnorm             4911    0.0491
- 7          30 ext_right_skew    4875    0.0488
- 8          30 mod_right_skew    5042    0.0504
- 9          30 rnorm             5005    0.0500
-10          50 ext_right_skew    4960    0.0496
-11          50 mod_right_skew    4943    0.0494
-12          50 rnorm             5003    0.0500
-13         100 ext_right_skew    4925    0.0492
-14         100 mod_right_skew    5033    0.0503
-15         100 rnorm             4968    0.0497
+ 1           3 ext_right_skew    4851    0.0485
+ 2           3 mod_right_skew    4791    0.0479
+ 3           3 rnorm             4922    0.0492
+ 4          12 ext_right_skew    4926    0.0493
+ 5          12 mod_right_skew    4936    0.0494
+ 6          12 rnorm             5020    0.0502
+ 7          30 ext_right_skew    4911    0.0491
+ 8          30 mod_right_skew    5080    0.0508
+ 9          30 rnorm             5017    0.0502
+10          50 ext_right_skew    4976    0.0498
+11          50 mod_right_skew    4956    0.0496
+12          50 rnorm             5007    0.0501
+13         100 ext_right_skew    4930    0.0493
+14         100 mod_right_skew    5034    0.0503
+15         100 rnorm             4969    0.0497
 16        1000 ext_right_skew    4983    0.0498
 17        1000 mod_right_skew    5069    0.0507
 18        1000 rnorm             4945    0.0494</code></pre>
@@ -472,7 +476,7 @@ window.Quarto = {
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Type I Error Rate By Sample Size and Type of Population Distribution"</span>, <span class="at">subtitle =</span> <span class="fu">expression</span>(<span class="st">"Dashed line represents"</span> <span class="sc">~</span> alpha <span class="sc">==</span> <span class="fl">0.05</span>), <span class="at">x =</span> <span class="st">"Groups Sample Size"</span>, <span class="at">y =</span> <span class="st">"Type I Error Rate"</span>, <span class="at">color =</span> <span class="st">"Population Distribution"</span>) <span class="sc">+</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">16</span>), <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">12</span>), <span class="at">legend.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>)) <span class="sc">+</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Strong Right Skew"</span>, <span class="st">"Moderate Right Skew"</span>, <span class="st">"Normal"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Strong Right Skew"</span>, <span class="st">"Moderate Right Skew"</span>, <span class="st">"Normal"</span>)) <span class="co">#+</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -481,6 +485,10 @@ window.Quarto = {
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">#ylim(c(0.045, 0.055))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <p>From the figure above, we can observe the trend in the Type I error rate for each population distribution across different group sample sizes. More specificaly, we observe that regardless of the population distribution, as the group sample size increases, the Type I error rate generally approaches and fluctuates (due to random variation) around the 0.05 significance level. In fact, the Type I error rates across all population distributions become relatively close to 0.05 at a group sample size of approximately 30 or above.</p>
 <p>These observed trends can be explained, in part, by the Central Limit Theorem (CLT), which states that as sample size increases, the sampling distribution of the difference in sample means approaches a normal distribution. Hence, with a sufficiently large sample, the Type I error rate becomes less susceptible to violations of the normality assumption, due to the normality of the difference in sample means that the CLT provides. Thus, helping to explain why the Type I error rates, regardless of population distribution, eventually approached 0.05 with increasing sample size.</p>
@@ -492,13 +500,13 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ab <span class="ot">&lt;-</span> <span class="cf">function</span>(a,b) {</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    a<span class="sc">+</span>b</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> a<span class="sc">*</span>b</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    d</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ab</span>(<span class="dv">2</span>,<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ab <span class="ot">&lt;-</span> <span class="cf">function</span>(a,b) {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    a<span class="sc">+</span>b</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> a<span class="sc">*</span>b</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    d</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ab</span>(<span class="dv">2</span>,<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6</code></pre>

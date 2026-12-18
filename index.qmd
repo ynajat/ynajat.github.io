@@ -25,12 +25,14 @@ I’m a sophomore at Pomona College studying Mathematics on the Statistics track
 
 This site is where I share the projects, research, and experiences that are shaping my growth as a statistician and data scientist, along with the questions I’m exploring along the way.
 
-**Hobbies:** Painting, Reading, Baseball (Go Dodgers!), Coffee, and Spending time with my family.
-
 ## Education
 
 **Pomona College** — Claremont, CA  
 **B.A. in Mathematics (Statistics Track)** | Minor in Data Science  
 August 2025 – May 2029
 
+## Awards
+
+- **Jaeger First Year Prize in Mathematics:** Awarded by the Pomona College Department of Mathematics & Statistics to a select number of students in recognition of excellence in mathematics during their first year of college. (Fall 2026)
+- **Pomona College Scholar:** Top 25% of Class (Spring 2026)
 

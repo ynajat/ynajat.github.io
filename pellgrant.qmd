@@ -1,31 +1,39 @@
 ---
-title: "Analysis of Pell Grant Recipients Over Time for Selected Liberal Arts Colleges"
+title: "Analysis of Pell Grant Recipients From 1999 to 2017 for Selected Top Liberal Arts Colleges"
 author: Yousif Najat
 date: September 29, 2026
 format: 
     html:
       code-fold: true
-      code-summary: "Code"
+      code-summary: "See Code"
 toc: false
 execute: 
   warning: false
   message: false
+bibliography: references.bib
 ---
 
-## Background & Data
+## Introduction
 
-Pell grants, provided by the U.S. federal government to undergraduate students, are a form of need-based financial aid that does not need to be repaid by recipients. The Pell Grant dataset--compiled by the U.S. Department of Education--provides data on the total number of Pell Grant recipients at U.S. colleges/universities and amount of total pell grant aid awarded at U.S. colleges/universities from 1990 to 2017.
+Pell grants---provided by the U.S. federal government to undergraduate students---are a form of need-based financial aid that does not need to be repaid by recipients. The Pell Grant dataset, compiled by the U.S. Department of Education, provides data on the total number of Pell Grant recipients and the total amount of Pell Grant aid awarded for various U.S. colleges and universities from 1999 to 2017.
+
+In this visualization, the Pell Grant dataset will be used to visualize how the number of Pell Grant recipients has changed from 1999 to 2017 across a selected group of top liberal arts colleges (including Pomona College!).
 
 ## Data Visualization
 
-```{r}
+```{r fig1, fig.cap = "Figure 1: Number of Pell Grant recipients at 12 top liberal arts colleges from 1999 to 2017, showing differences in trends across institutions. Most top liberal arts colleges seemed to have an increasing number of Pell Grant recipients over the selected years."}
 #| fig-width: 11
 #| fig-height: 8
 
+# Load R packages.
 
 library(tidyverse)
 
+# Load Pell Grant dataset into environment.
+
 pell <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2022/2022-08-30/pell.csv')
+
+# Subset data for 12 top liberal arts colleges.
 
 liberal_arts_pell <- pell |> 
     filter(NAME %in% c(
@@ -43,6 +51,7 @@ liberal_arts_pell <- pell |>
     "Middlebury College")
     )
 
+# Visualize the number of Pell Grant recipients from 1999 to 2017 for the selected 12 top liberal arts colleges.
 
 pellgrant_viz <- liberal_arts_pell |> 
     ggplot(aes(x = YEAR, y = RECIPIENT)) +
@@ -51,10 +60,9 @@ pellgrant_viz <- liberal_arts_pell |>
     facet_wrap(~NAME) +
     theme_light() +
     labs(
-        title = "Number of Pell Grant Recipients Over Time", 
-        subtitle = "For Selected Top Liberal Arts Colleges.", 
+        title = "Number of Pell Grant Recipients at 12 Top Liberal Arts Colleges (1999-2017)", 
         x = "Year",
-        y = "Pell Grant Recipients"
+        y = "Number of Pell Grant Recipients"
         ) +
     theme(
         plot.title = element_text(face = "bold", size = 16), 
@@ -71,8 +79,8 @@ pellgrant_viz
 
 ```
 
-From the visualization above, we observe that Claremont McKenna College, Scripps College, and Harvey Mudd College maintained a low and relatively constant number of Pell Grant recipients. In contrast, the number of Pell Grant recipients at Amherst College, Middlebury College, Pomona College, and Williams College increased gradually over time. Additionally, while the other selected liberal arts colleges had either relatively constant or increasing numbers of Pell Grant recipients from 1990 to 2017, Pitzer College experienced a decrease in the number of Pell Grant recipients from 1990 to 2017.
+From Figure 1 above, we observe that Claremont McKenna College, Scripps College, and Harvey Mudd College maintained a low and relatively constant number of Pell Grant recipients. In contrast, the number of Pell Grant recipients at Amherst College, Middlebury College, Pomona College, and Williams College increased gradually over time. Additionally, while the other selected liberal arts colleges had either relatively constant or increasing numbers of Pell Grant recipients from 1999 to 2017, Pitzer College experienced a decrease in the number of Pell Grant recipients from 1999 to 2017.
 
 ## Data Source
 
-The Pell Grant data used in this vizualization was provided by TidyTuesday as part of the **August 30, 2022 TidyTuesday dataset**, and can be accessed [here](https://github.com/rfordatascience/tidytuesday/tree/main/data/2022/2022-08-30). According to TidyTuesday, the Pell Grant data was obtained originally from the U.S. Department of Education.
+The Pell Grant data used in this vizualization was provided by TidyTuesday as part of the **August 30, 2022 TidyTuesday dataset**, and can be accessed [here](https://github.com/rfordatascience/tidytuesday/tree/main/data/2022/2022-08-30). According to TidyTuesday, the Pell Grant data was originally obtained from the U.S. Department of Education. Additionally, the Pell Grant data can accessed through the `pell` R package [@hossain2023pell].
