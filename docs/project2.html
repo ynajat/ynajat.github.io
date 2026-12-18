@@ -9,7 +9,7 @@
 <meta name="author" content="Yousif Najat">
 <meta name="dcterms.date" content="2026-10-14">
 
-<title>Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression – Yousif Najat</title>
+<title>Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression – Yousif Najat</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -180,11 +180,11 @@ div.csl-indent {
  <span class="dropdown-text">Car Lifetime</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="./SMSProject/project2.html">
- <span class="dropdown-text">SMS Messages</span></a>
+    <a class="dropdown-item" href="./project2.html">
+ <span class="dropdown-text">SMS Spam Messages</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="./t-testproj.html">
+    <a class="dropdown-item" href="./t-testproj.qmd">
  <span class="dropdown-text">t-Test Simulations</span></a>
   </li>  
         <li>
@@ -194,6 +194,10 @@ div.csl-indent {
         <li>
     <a class="dropdown-item" href="./sqlproject.html">
  <span class="dropdown-text">Stanford Open Policing Project (SQL)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./Yousif_DS_Presentation.html">
+ <span class="dropdown-text">SMS Spam Project Presentation</span></a>
   </li>  
     </ul>
   </li>
@@ -214,7 +218,7 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression</h1>
+<h1 class="title">Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression</h1>
 </div>
 
 
@@ -248,7 +252,7 @@ div.csl-indent {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="SMSMessagePhoto.png" class="img-fluid figure-img" style="width:35.0%"></p>
-<figcaption>Figure 1: SMS Message</figcaption>
+<figcaption>Figure 1: SMS spam message</figcaption>
 </figure>
 </div>
 <p>Now we’ve all been there. After all, who can say no to a <strong>FREE</strong> $1,000? Just click the link!</p>
@@ -295,7 +299,7 @@ div.csl-indent {
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Label)) <span class="sc">+</span></span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="fu">aes</span>(<span class="at">fill =</span> Label)) <span class="sc">+</span></span>
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Number of Observations By Message Type"</span>, </span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Number of Observations by Message Type"</span>, </span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Message Type"</span>, </span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Count"</span></span>
 <span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
@@ -340,7 +344,7 @@ div.csl-indent {
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">alpha =</span> <span class="fl">0.5</span></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">+</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Message Length By Message Type"</span>, </span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Message Length by Message Type"</span>, </span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">subtitle =</span> <span class="st">"Each observation (dot) is a message."</span>, </span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Message Type"</span>, </span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Total Number of Characters in Message"</span></span>
@@ -466,7 +470,7 @@ div.csl-indent {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="project2_files/figure-html/fig5-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Figure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, wheras XXX and Now appear in greater proportions in ham messages.</figcaption>
+<figcaption>Figure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, whereas XXX and Now appear in greater proportions in ham messages.</figcaption>
 </figure>
 </div>
 </div>
@@ -531,7 +535,7 @@ div.csl-indent {
 <span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>), </span>
 <span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
 <span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>), </span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>        <span class="at">legened.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>)</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">13</span>)</span>
 <span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>        )</span>
 <span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>sms_dup_viz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -580,7 +584,7 @@ div.csl-indent {
 <span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
 <span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(<span class="sc">~</span>Label) <span class="sc">+</span></span>
 <span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Monetary Values Used in Messages By Message Type"</span>, </span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Monetary Values Used in Messages by Message Type"</span>, </span>
 <span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        <span class="at">subtitle =</span> <span class="fu">str_wrap</span>(<span class="st">'Any numeric values preceding the words "pounds" and "prize" (regardless of case), as well as any values following the "$" symbol, were considered monetary values. Only the first instance of a monetary value was extracted from each message.'</span>, <span class="at">width =</span> <span class="dv">130</span>), </span>
 <span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Monetary Value"</span>, </span>
 <span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Count"</span>, </span>
