@@ -1096,7 +1096,7 @@
     "href": "SMSProject/Yousif_DS_Presentation.html#takeaways",
     "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
     "section": "Takeaways",
-    "text": "Takeaways\nBased on the dataset utilized and the analysis completed, we can generally characterize spam messages linguistically as:\n\nContaining words such as: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.; and in higher frequencies for bolded words.\nContaining a higher number of repetitions of !, Call, Free."
+    "text": "Takeaways\nBased on the dataset utilized and the analysis completed, we can linguistically characterize spam messages as:\n\nContaining words such as: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.; and in higher frequencies for bolded words.\nContaining a higher number of repetitions of !, Call, Free."
   },
   {
     "objectID": "SMSProject/Yousif_DS_Presentation.html#referances",

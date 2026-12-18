@@ -244,7 +244,7 @@ sms_dup_viz
 
 ## Takeaways
 
-Based on the dataset utilized and the analysis completed, we can generally characterize spam messages [linguistically]{.underline} as:
+Based on the dataset utilized and the analysis completed, we can [linguistically]{.underline} characterize spam messages as:
 
 - Containing words such as: **Win**, *Urgent*, **Reply**, *Prize*, *Private*, **Free**, **Claim**, *Cash*, **Call**, *Activate*.; and in higher frequencies for bolded words.
 
