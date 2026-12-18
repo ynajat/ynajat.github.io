@@ -12,7 +12,7 @@ execute:
   echo: true
   warning: false
   message: false
-bibliography: ../references.bib
+bibliography: references.bib
 ---
 
 ## Introduction

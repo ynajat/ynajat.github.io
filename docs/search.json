@@ -1104,5 +1104,54 @@
     "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
     "section": "Referances",
     "text": "Referances\n1Kaggle: SMS Spam Collection Dataset\n2Almeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#introduction",
+    "href": "Yousif_DS_Presentation.html#introduction",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Introduction",
+    "text": "Introduction\n\n\n\n\n\nFigure 1: SMS spam message.\n\n\n\n\nDINGGG!!\nSMS (Short Message Service) spam messages are unsolicited texts that are often sent in bulk to a large number of mobile phones.\nNot always so obvious to detect…BUT how can we better distinguish between spam and ham (legitimate) messages?"
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#goal-of-project",
+    "href": "Yousif_DS_Presentation.html#goal-of-project",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Goal of Project",
+    "text": "Goal of Project\nQuestions of Interest\n\nWhat exactly characterizes spam messages?\nWhat linguistic patterns are more prominent in spam messages than in ham messages?\nAnd how can we use this knowledge to better distinguish between spam and legitimate messages?"
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#data-sms-spam-collection-dataset",
+    "href": "Yousif_DS_Presentation.html#data-sms-spam-collection-dataset",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Data: SMS Spam Collection Dataset",
+    "text": "Data: SMS Spam Collection Dataset\n\nOriginally found on Kaggle1, but the dataset itself comes from the UC Irvine Machine Learning Repository2.\nContains 5,572 SMS messages compiled from various sources\n\n&lt;1000 messages in dataset are spam"
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#proportion-of-spam-associated-words",
+    "href": "Yousif_DS_Presentation.html#proportion-of-spam-associated-words",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Proportion of Spam-Associated Words",
+    "text": "Proportion of Spam-Associated Words\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#mean-repeats-of-words-symbols",
+    "href": "Yousif_DS_Presentation.html#mean-repeats-of-words-symbols",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Mean Repeats of Words & Symbols",
+    "text": "Mean Repeats of Words & Symbols\n\n\n\n\nLarge difference between spam and ham messages when it comes to:\n\n!\nCall\nFree\n\nA high number of repetitions of !, Call, Free, may help distinguish a message as spam."
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#takeaways",
+    "href": "Yousif_DS_Presentation.html#takeaways",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Takeaways",
+    "text": "Takeaways\nBased on the dataset utilized and the analysis completed, we can linguistically characterize spam messages as:\n\nContaining words such as: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.; and in higher frequencies for bolded words.\nContaining a higher number of repetitions of !, Call, Free."
+  },
+  {
+    "objectID": "Yousif_DS_Presentation.html#references",
+    "href": "Yousif_DS_Presentation.html#references",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "References",
+    "text": "References\n1Kaggle: SMS Spam Collection Dataset\n2Almeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
   }
 ]

@@ -20,7 +20,7 @@ website:
           - text: "Car Lifetime"
             href: CarSurvivalProject/CarSurvival.html
           - text: "SMS Spam Messages"
-            href: SMSProject/project2.html
+            href: project2.qmd
           - text: "t-Test Simulations"
             href: t-testproj.qmd
           - text: "Ethics of Web Scraping"
@@ -28,7 +28,7 @@ website:
           - text: "Stanford Open Policing Project (SQL)"
             href: sqlproject.qmd
           - text: "SMS Spam Project Presentation"
-            href: SMSProject/Yousif_DS_Presentation.html
+            href: Yousif_DS_Presentation.qmd
 
 
 format:
