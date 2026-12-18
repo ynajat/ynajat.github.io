@@ -1,5 +1,5 @@
 ---
-title: "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression"
+title: "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression"
 author: Yousif Najat
 date: October 14, 2026
 format: 
@@ -15,7 +15,7 @@ bibliography: ../references.bib
 
 # Introduction
 
-![Figure 1: SMS message](SMSMessagePhoto.png){width=35% fig-align="center"}
+![Figure 1: SMS spam message](SMSMessagePhoto.png){width=35% fig-align="center"}
 
 Now we've all been there. After all, who can say no to a **FREE** $1,000? Just click the link! 
 
@@ -156,7 +156,7 @@ Now, let's explore the proportion of messages containing specific spam-associate
 In this part of our analysis, we will focus on understanding the proportion of the following 13 spam-associated words across the two message types: XXX, Win, Urgent, Reply, Prize, Private, Now, Free, Congrats, Claim, Cash, Call, and Activate.
 
 
-```{r fig5, fig.cap = "Figure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, wheras XXX and Now appear in greater proportions in ham messages."}
+```{r fig5, fig.cap = "Figure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, whereas XXX and Now appear in greater proportions in ham messages."}
 #| fig-width: 10
 #| fig-height: 12
 #| fig-align: center
@@ -284,7 +284,7 @@ sms_dup_viz <- sms_dups |>
         axis.title = element_text(face = "bold", size = 14), 
         axis.text = element_text(size = 13), 
         legend.title = element_text(size = 13), 
-        legened.text = element_text(size = 13)
+        legend.text = element_text(size = 13)
         )
 
 sms_dup_viz

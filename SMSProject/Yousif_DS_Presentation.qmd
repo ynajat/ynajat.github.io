@@ -1,0 +1,259 @@
+---
+title: "Inside the Language of SMS Spam: Characterizing Spam Messages"
+author: "Yousif Najat"
+subtitle: "12/18/26"
+format:
+  revealjs:
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+bibliography: ../references.bib
+---
+
+## Introduction
+
+::::: columns
+
+::: {.column width="40%"}
+
+![Figure 1: SMS spam message.](SMSMessagePhoto.png){width="100%"}
+
+:::
+
+::: {.column width="60%"}
+
+- DINGGG!!
+
+- SMS (Short Message Service) spam messages are unsolicited texts that are often sent in bulk to a large number of mobile phones.
+
+- Not always so obvious to detect...[BUT]{.underline} how can we better distinguish between spam and ham (legitimate) messages?
+:::
+:::::
+
+---
+
+## Goal of Project
+
+**Questions of Interest**
+
+1.  What exactly characterizes spam messages?
+
+2.  **What linguistic patterns are more prominent in spam messages than in ham messages?**
+
+3.  And how can we use this knowledge to better distinguish between spam and legitimate messages?
+
+---
+
+## Data: SMS Spam Collection Dataset
+
+- Originally found on Kaggle<sup>1</sup>, but the dataset itself comes from the UC Irvine Machine Learning Repository<sup>2</sup>.
+
+- Contains **5,572 SMS messages** compiled from various sources
+  - \<1000 messages in dataset are spam
+
+---
+
+## Proportion of Spam-Associated Words
+
+:::::: columns
+
+::: {.column width="65%"}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 9
+#| fig-align: center
+#| echo: false
+
+library(tidyverse)
+library(ggmosaic)
+
+sms <- read_csv("spam.csv")
+
+sms <- sms |> 
+    select("v1", "v2") |> 
+    rename(Label = v1, Message = v2)
+
+sms <- sms |> 
+    mutate(
+        Message = iconv(Message, from = "", to = "UTF-8", sub = ""), 
+        Label = factor(Label, 
+        levels = c("spam", "ham"))
+    )
+
+sms_words <- sms |> 
+    mutate(Message = str_to_lower(Message)) |> 
+    mutate(
+        Free = str_detect(Message, "\\bfree\\b"),
+        Win = str_detect(Message, "\\bwin\\b|\\bwon\\b"),
+        Claim = str_detect(Message, "\\bclaim\\b"),
+        Urgent = str_detect(Message, "\\burgent\\b"),
+        Prize = str_detect(Message, "\\bprize\\b"),
+        Call = str_detect(Message, "\\bcall\\b"),
+        Now = str_detect(Message, "\\bnow\\b"),
+        Reply = str_detect(Message, "\\breply\\b"),
+        Congrats = str_detect(Message, "\\bcongrats\\b | \\bcongratulation(s)?\\b"),
+        Activate = str_detect(Message, "\\bactivate\\b"),
+        Private = str_detect(Message, "\\bprivate\\b"),
+        Cash = str_detect(Message, "\\bcash\\b"),
+        XXX = str_detect(Message, "\\bxxx\\b")
+    ) 
+
+sms_word <- pivot_longer(
+    sms_words, 
+    Free:XXX, 
+    names_to = "Word", 
+    values_to = "Contains"
+    )
+
+sms_word |> 
+    filter(Contains) |> 
+    count(Label, Word) |> 
+    ggplot() +
+    geom_mosaic(aes(x = Word, 
+        fill = Label, 
+        weight = n)
+        ) +
+    scale_y_continuous(breaks = seq(0,1, by = 0.10)) +
+    labs(
+        title = "Proportion of Spam-Associated Words by Message Type", 
+        subtitle = str_wrap("Each side column's widths on the y-axis represents the relative frequency of that word in the dataset, while the colored areas show the proportion of messages containing the word per message type.", 
+        width = 100), 
+        y = "Proportion of Messages", 
+        fill = "Message Type"
+        ) +
+    coord_flip() +
+    theme_minimal() +
+    theme(
+        plot.title = element_text(face = "bold", size = 16), 
+        plot.subtitle = element_text(size = 14), 
+        axis.title = element_text(face = "bold", size = 14), 
+        axis.text = element_text(size = 13)
+        )
+
+```
+
+:::
+
+:::: {.column width="35%"}
+
+::: {style="font-size: 0.8em;"}
+
+- A greater proportion of spam messages than ham contained the words: **Win**, *Urgent*, **Reply**, *Prize*, *Private*, **Free**, **Claim**, *Cash*, **Call**, *Activate*.
+
+- Words in **bold** had higher relative frequencies than the other selected words; suggests more commonly used across spam messages.
+
+:::
+
+::::
+
+::::::
+
+---
+
+## Mean Repeats of Words & Symbols
+
+:::::: columns
+
+:::: {.column width="35%"}
+
+::: {style="font-size: 0.8em;"}
+
+- Large difference between spam and ham messages when it comes to:
+  - *!*
+  - *Call*
+  - *Free*
+- A high number of repetitions of *!*, *Call*, *Free*, may help distinguish a message as spam.
+
+:::
+
+::::
+
+::: {.column width="65%"}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 9
+#| fig-align: center
+#| echo: false
+
+sms_duplicates <- sms |> 
+    mutate(Message = str_to_lower(Message)) |> 
+    mutate(
+        Exclam = str_count(Message, "!"),
+        Money = str_count(Message, "\\$"),
+        Free = str_count(Message, "\\bfree\\b"),
+        Win = str_count(Message, "\\bwin\\b"),
+        Cash = str_count(Message, "\\bcash\\b"),
+        Call = str_count(Message, "\\bcall\\b"),
+        Prize = str_count(Message, "\\bprize\\b")
+    )
+
+sms_dups <- sms_duplicates |> 
+    pivot_longer(
+        Exclam:Prize, 
+        names_to = "Expression", 
+        values_to = "Contains"
+        )
+
+
+sms_dup_viz <- sms_dups |> 
+    group_by(Label, Expression) |> 
+    summarize(Mean_Repeats = mean(Contains)) |> 
+    mutate(Expression = fct_relevel(factor(Expression), c("Exclam", "Call", "Free", "Prize", "Cash", "Win", "Money"))) |> 
+    ggplot(aes(
+        x = Mean_Repeats, 
+        y = Expression)
+        ) +
+    geom_line() +
+    geom_point(
+        aes(color = Label), 
+        size = 4
+        ) +
+    coord_flip() +
+    labs(
+        title = str_wrap("Difference in Mean Number of Repeats for Selected Words and Symbols Across Message Types", width = 80), 
+        x = "Mean Number of Repeats Per Message", 
+        color = "Message Type"
+        ) +
+    scale_x_continuous(breaks = seq(0,1, by = 0.10)) +
+    scale_y_discrete(labels = c("Exclam" = "!", "Money" = "$")) +
+    theme_minimal() +
+    theme(
+        plot.title = element_text(face = "bold", size = 16), 
+        axis.title = element_text(face = "bold", size = 14), 
+        axis.text = element_text(size = 13), 
+        legend.title = element_text(size = 13), 
+        legend.text = element_text(size = 13)
+        )
+
+sms_dup_viz
+
+```
+
+:::
+
+::::::
+
+---
+
+## Takeaways
+
+Based on the dataset utilized and the analysis completed, we can generally characterize spam messages [linguistically]{.underline} as:
+
+- Containing words such as: **Win**, *Urgent*, **Reply**, *Prize*, *Private*, **Free**, **Claim**, *Cash*, **Call**, *Activate*.; and in higher frequencies for bolded words.
+
+- Containing a higher number of repetitions of *!*, *Call*, *Free*.
+
+---
+
+## References
+
+<sup>1</sup>Kaggle: [SMS Spam Collection Dataset](https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset)
+
+<sup>2</sup>Almeida, Tiago, and Jos Hidalgo. 2011. *SMS Spam Collection*. UCI Machine Learning Repository.

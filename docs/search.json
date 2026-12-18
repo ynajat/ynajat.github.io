@@ -492,9 +492,9 @@
   {
     "objectID": "SMSProject/project2.html",
     "href": "SMSProject/project2.html",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "",
-    "text": "Figure 1: SMS Message\n\n\nNow we’ve all been there. After all, who can say no to a FREE $1,000? Just click the link!\nIn all reality, you probably shouldn’t click that link. This is yet another SMS spam message. SMS (Short Message Service) spam messages are unsolicited texts—messages not prompted by recipients—that are often sent in bulk to a large number of mobile phones. While often persuasive, deceptive, and sometimes indistinguishable from legitimate messages (like “Hi, I wanted to check up on you”), SMS spam messages can be more than an annoyance; they can also pose serious digital security risks.\nThus, it is natural to wonder: What exactly characterizes spam messages? What linguistic patterns might be more prominent in spam messages compared to legitimate ones? And how can we use this knowledge to better distinguish between spam and legitimate messages?\nThese are some of the questions this project seeks to tackle."
+    "text": "Figure 1: SMS spam message\n\n\nNow we’ve all been there. After all, who can say no to a FREE $1,000? Just click the link!\nIn all reality, you probably shouldn’t click that link. This is yet another SMS spam message. SMS (Short Message Service) spam messages are unsolicited texts—messages not prompted by recipients—that are often sent in bulk to a large number of mobile phones. While often persuasive, deceptive, and sometimes indistinguishable from legitimate messages (like “Hi, I wanted to check up on you”), SMS spam messages can be more than an annoyance; they can also pose serious digital security risks.\nThus, it is natural to wonder: What exactly characterizes spam messages? What linguistic patterns might be more prominent in spam messages compared to legitimate ones? And how can we use this knowledge to better distinguish between spam and legitimate messages?\nThese are some of the questions this project seeks to tackle."
   },
   {
     "objectID": "FinalProjectGroupE.html",
@@ -926,36 +926,183 @@
   {
     "objectID": "SMSProject/project2.html#message-length",
     "href": "SMSProject/project2.html#message-length",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "1. Message Length",
     "text": "1. Message Length\nLet’s begin to characterize spam messages by examining whether differences exist in message length between spam and ham messages. In this analysis, message length will be defined as the total number of characters in a message, including spaces.\n\n\nSee Code\n# Let's visualize message length (including spaces) by message type.\n\nsms_box &lt;- sms |&gt; \n    ggplot(aes(\n        x = Label, \n        y = str_length(Message))\n        ) +\n    geom_boxplot(\n        aes(color = Label), \n        alpha = 0.5\n        ) +\n    labs(\n        title = \"Distribution of Message Length by Message Type\", \n        subtitle = \"Each observation (dot) is a message.\", \n        x = \"Message Type\", \n        y = \"Total Number of Characters in Message\"\n        ) +\n    theme_minimal() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13), \n        legend.position = \"none\"\n        )\n\nsms_box\n\n\n\n\n\nFigure 3: Boxplot of message length by message type. As can be seen, spam messages have a higher median message length than ham messages, based on our data.\n\n\n\n\nLet’s also extract the median message length for each of the message types.\n\n\nSee Code\n# Let's find the median message length for each message type.\n\nmedian_length &lt;- sms |&gt; \n    group_by(Label) |&gt; \n    summarize(Median = median(str_length(Message)))\n\n# Median Length of Message for ham: 52 Characters.\n# Median length of Message for spam: 149 Characters.\n\n\n\nTable 1: Median message length by message type.\n\n\nMessage Type\nMedian Message Length\n\n\n\n\nSpam\n149\n\n\nHam\n52\n\n\n\nBased on Figure 3 and Table 1, we observe that spam messages have a higher median length of 149 characters compared to ham messages, which have a median length of 52 characters. Additionally, we also observe that the distribution of spam message lengths is less variable and more concentrated than that of ham messages."
   },
   {
     "objectID": "SMSProject/project2.html#proportion-of-spam-associated-words",
     "href": "SMSProject/project2.html#proportion-of-spam-associated-words",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "2. Proportion of Spam-Associated Words",
-    "text": "2. Proportion of Spam-Associated Words\nNow, let’s explore the proportion of messages containing specific spam-associated words across the two message types to better characterize spam messages. As commonly known, spam messages often use promotional language and action verbs, such as Win, Congrats, Call, Cash, Claim, and so forth. We refer to such language as spam-associated words.\nIn this part of our analysis, we will focus on understanding the proportion of the following 13 spam-associated words across the two message types: XXX, Win, Urgent, Reply, Prize, Private, Now, Free, Congrats, Claim, Cash, Call, and Activate.\n\n\nSee Code\n# Using our sms data and regular expressions, let's detect which messages contain at least one instance of any of the following 13 spam-associated words. \n\nsms_words &lt;- sms |&gt; \n    mutate(Message = str_to_lower(Message)) |&gt;  # Make all messages lowercase such that we select our words of interest no matter their case. \n    mutate(\n        Free = str_detect(Message, \"\\\\bfree\\\\b\"),\n        Win = str_detect(Message, \"\\\\bwin\\\\b|\\\\bwon\\\\b\"),\n        Claim = str_detect(Message, \"\\\\bclaim\\\\b\"),\n        Urgent = str_detect(Message, \"\\\\burgent\\\\b\"),\n        Prize = str_detect(Message, \"\\\\bprize\\\\b\"),\n        Call = str_detect(Message, \"\\\\bcall\\\\b\"),\n        Now = str_detect(Message, \"\\\\bnow\\\\b\"),\n        Reply = str_detect(Message, \"\\\\breply\\\\b\"),\n        Congrats = str_detect(Message, \"\\\\bcongrats\\\\b | \\\\bcongratulation(s)?\\\\b\"),\n        Activate = str_detect(Message, \"\\\\bactivate\\\\b\"),\n        Private = str_detect(Message, \"\\\\bprivate\\\\b\"),\n        Cash = str_detect(Message, \"\\\\bcash\\\\b\"),\n        XXX = str_detect(Message, \"\\\\bxxx\\\\b\")\n    ) \n\n# Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.\n\nsms_word &lt;- pivot_longer(\n    sms_words, \n    Free:XXX, \n    names_to = \"Word\", \n    values_to = \"Contains\"\n    )\n\n# Let's visualize the proportion of occurance of the 13 selected spam-associated words across message type through a mosaic plot. \n\nsms_word |&gt; \n    filter(Contains) |&gt; \n    count(Label, Word) |&gt; \n    ggplot() +\n    geom_mosaic(aes(x = Word, \n        fill = Label, \n        weight = n)\n        ) +\n    scale_y_continuous(breaks = seq(0,1, by = 0.10)) +\n    labs(\n        title = \"Proportion of Spam-Associated Words by Message Type\", \n        subtitle = str_wrap(\"Each side column's widths on the y-axis represents the relative frequency of that word in the dataset, while the colored areas show the proportion of messages containing the word per message type.\", \n        width = 100), \n        y = \"Proportion of Messages\", \n        fill = \"Message Type\"\n        ) +\n    coord_flip() +\n    theme_minimal() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        plot.subtitle = element_text(size = 14), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13)\n        )\n\n\n\n\n\nFigure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, wheras XXX and Now appear in greater proportions in ham messages.\n\n\n\n\nFigure 5 above illustrates the proportion of spam and ham messages containing each spam-associated word, while also providing information about the relative frequency of each word in the dataset. As can be observed from the plot, more spam messages than ham messages contain the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, and Activate. Additionally, the words Call, Free, Win, Relpy, and Claim, have higher relative frequencies than other the words, suggesting that these words are not only associated with spam messages but are also more commonly used across spam messages. Interestingly, the words Now, XXX, and Congrats/Congratulations appear more frequently in ham messages than spam messages, suggesting that these words may not be as useful in distinguishing between spam and ham messages."
+    "text": "2. Proportion of Spam-Associated Words\nNow, let’s explore the proportion of messages containing specific spam-associated words across the two message types to better characterize spam messages. As commonly known, spam messages often use promotional language and action verbs, such as Win, Congrats, Call, Cash, Claim, and so forth. We refer to such language as spam-associated words.\nIn this part of our analysis, we will focus on understanding the proportion of the following 13 spam-associated words across the two message types: XXX, Win, Urgent, Reply, Prize, Private, Now, Free, Congrats, Claim, Cash, Call, and Activate.\n\n\nSee Code\n# Using our sms data and regular expressions, let's detect which messages contain at least one instance of any of the following 13 spam-associated words. \n\nsms_words &lt;- sms |&gt; \n    mutate(Message = str_to_lower(Message)) |&gt;  # Make all messages lowercase such that we select our words of interest no matter their case. \n    mutate(\n        Free = str_detect(Message, \"\\\\bfree\\\\b\"),\n        Win = str_detect(Message, \"\\\\bwin\\\\b|\\\\bwon\\\\b\"),\n        Claim = str_detect(Message, \"\\\\bclaim\\\\b\"),\n        Urgent = str_detect(Message, \"\\\\burgent\\\\b\"),\n        Prize = str_detect(Message, \"\\\\bprize\\\\b\"),\n        Call = str_detect(Message, \"\\\\bcall\\\\b\"),\n        Now = str_detect(Message, \"\\\\bnow\\\\b\"),\n        Reply = str_detect(Message, \"\\\\breply\\\\b\"),\n        Congrats = str_detect(Message, \"\\\\bcongrats\\\\b | \\\\bcongratulation(s)?\\\\b\"),\n        Activate = str_detect(Message, \"\\\\bactivate\\\\b\"),\n        Private = str_detect(Message, \"\\\\bprivate\\\\b\"),\n        Cash = str_detect(Message, \"\\\\bcash\\\\b\"),\n        XXX = str_detect(Message, \"\\\\bxxx\\\\b\")\n    ) \n\n# Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.\n\nsms_word &lt;- pivot_longer(\n    sms_words, \n    Free:XXX, \n    names_to = \"Word\", \n    values_to = \"Contains\"\n    )\n\n# Let's visualize the proportion of occurance of the 13 selected spam-associated words across message type through a mosaic plot. \n\nsms_word |&gt; \n    filter(Contains) |&gt; \n    count(Label, Word) |&gt; \n    ggplot() +\n    geom_mosaic(aes(x = Word, \n        fill = Label, \n        weight = n)\n        ) +\n    scale_y_continuous(breaks = seq(0,1, by = 0.10)) +\n    labs(\n        title = \"Proportion of Spam-Associated Words by Message Type\", \n        subtitle = str_wrap(\"Each side column's widths on the y-axis represents the relative frequency of that word in the dataset, while the colored areas show the proportion of messages containing the word per message type.\", \n        width = 100), \n        y = \"Proportion of Messages\", \n        fill = \"Message Type\"\n        ) +\n    coord_flip() +\n    theme_minimal() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        plot.subtitle = element_text(size = 14), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13)\n        )\n\n\n\n\n\nFigure 5: Mosaic plot showing the proportion of messages containing spam-associated words by message type. Words such as Claim and Prize appear in greater proportions in spam messages, whereas XXX and Now appear in greater proportions in ham messages.\n\n\n\n\nFigure 5 above illustrates the proportion of spam and ham messages containing each spam-associated word, while also providing information about the relative frequency of each word in the dataset. As can be observed from the plot, more spam messages than ham messages contain the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, and Activate. Additionally, the words Call, Free, Win, Relpy, and Claim, have higher relative frequencies than other the words, suggesting that these words are not only associated with spam messages but are also more commonly used across spam messages. Interestingly, the words Now, XXX, and Congrats/Congratulations appear more frequently in ham messages than spam messages, suggesting that these words may not be as useful in distinguishing between spam and ham messages."
   },
   {
     "objectID": "SMSProject/project2.html#differences-in-mean-number-of-repeats-per-message-for-selected-words-and-symbols",
     "href": "SMSProject/project2.html#differences-in-mean-number-of-repeats-per-message-for-selected-words-and-symbols",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "3. Differences in Mean Number of Repeats Per Message for Selected Words and Symbols",
-    "text": "3. Differences in Mean Number of Repeats Per Message for Selected Words and Symbols\nAnother way to characterize spam messages is to analyze the frequency with which certain symbols or words are repeated across the two message types to identify those that are more frequently repeated in spam messages than in ham messages. Hence, in this part of our analysis, the average number of repeats for the following selected symbols and words will be compared across the two message types: !, Call, Free, Prize, Cash, Win, and $.\n\n\nSee Code\n# Using our sms data and regular expressions, let's count the number of repeitions of each selected word/symbol for each message.\n\nsms_duplicates &lt;- sms |&gt; \n    mutate(Message = str_to_lower(Message)) |&gt; # Make all messages lowercase such that we count our words of interest no matter their case. \n    mutate(\n        Exclam = str_count(Message, \"!\"),\n        Money = str_count(Message, \"\\\\$\"),\n        Free = str_count(Message, \"\\\\bfree\\\\b\"),\n        Win = str_count(Message, \"\\\\bwin\\\\b\"),\n        Cash = str_count(Message, \"\\\\bcash\\\\b\"),\n        Call = str_count(Message, \"\\\\bcall\\\\b\"),\n        Prize = str_count(Message, \"\\\\bprize\\\\b\")\n    )\n\n# Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.\n\nsms_dups &lt;- sms_duplicates |&gt; \n    pivot_longer(\n        Exclam:Prize, \n        names_to = \"Expression\", \n        values_to = \"Contains\"\n        )\n\n# Let's visualize the mean repetition of specific symbols and words by message types through a dumbbell graph.\n\nsms_dup_viz &lt;- sms_dups |&gt; \n    group_by(Label, Expression) |&gt; \n    summarize(Mean_Repeats = mean(Contains)) |&gt; \n    mutate(Expression = fct_relevel(factor(Expression), c(\"Exclam\", \"Call\", \"Free\", \"Prize\", \"Cash\", \"Win\", \"Money\"))) |&gt; \n    ggplot(aes(\n        x = Mean_Repeats, \n        y = Expression)\n        ) +\n    geom_line() +\n    geom_point(\n        aes(color = Label), \n        size = 4\n        ) +\n    coord_flip() +\n    labs(\n        title = str_wrap(\"Difference in Mean Number of Repeats for Selected Words and Symbols Across Message Types\", width = 80), \n        x = \"Mean Number of Repeats Per Message\", \n        color = \"Message Type\"\n        ) +\n    scale_x_continuous(breaks = seq(0,1, by = 0.10)) +\n    scale_y_discrete(labels = c(\"Exclam\" = \"!\", \"Money\" = \"$\")) +\n    theme_minimal() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13), \n        legend.title = element_text(size = 13), \n        legened.text = element_text(size = 13)\n        )\n\nsms_dup_viz\n\n\n\n\n\nFigure 6: Dumbbell plot depicting differences across spam and ham messages in the average number of repetitions per message of selected words and symbols. As observed, ! has the largest difference in the mean number of repetitions per message between the two message types, while $ has the smallest difference. This suggests that the frequency at which $ is repeated in a message may not be particularly useful in distinguishing between spam and ham messages.\n\n\n\n\nFrom Figure 6 above, we start to understand the relationship between the repetition of specific words/symbol and message type. More specifically, we observe that spam messages have a far higher average number of repetitions for !, Call, Free than ham messages—although this was also the general trend observed across all the selected symbols and words but to a lesser degree than the three listed. This suggests that the number of repetitions of !, Call, Free may be particularly useful in determining if a message is spam or ham."
+    "text": "3. Differences in Mean Number of Repeats Per Message for Selected Words and Symbols\nAnother way to characterize spam messages is to analyze the frequency with which certain symbols or words are repeated across the two message types to identify those that are more frequently repeated in spam messages than in ham messages. Hence, in this part of our analysis, the average number of repeats for the following selected symbols and words will be compared across the two message types: !, Call, Free, Prize, Cash, Win, and $.\n\n\nSee Code\n# Using our sms data and regular expressions, let's count the number of repeitions of each selected word/symbol for each message.\n\nsms_duplicates &lt;- sms |&gt; \n    mutate(Message = str_to_lower(Message)) |&gt; # Make all messages lowercase such that we count our words of interest no matter their case. \n    mutate(\n        Exclam = str_count(Message, \"!\"),\n        Money = str_count(Message, \"\\\\$\"),\n        Free = str_count(Message, \"\\\\bfree\\\\b\"),\n        Win = str_count(Message, \"\\\\bwin\\\\b\"),\n        Cash = str_count(Message, \"\\\\bcash\\\\b\"),\n        Call = str_count(Message, \"\\\\bcall\\\\b\"),\n        Prize = str_count(Message, \"\\\\bprize\\\\b\")\n    )\n\n# Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.\n\nsms_dups &lt;- sms_duplicates |&gt; \n    pivot_longer(\n        Exclam:Prize, \n        names_to = \"Expression\", \n        values_to = \"Contains\"\n        )\n\n# Let's visualize the mean repetition of specific symbols and words by message types through a dumbbell graph.\n\nsms_dup_viz &lt;- sms_dups |&gt; \n    group_by(Label, Expression) |&gt; \n    summarize(Mean_Repeats = mean(Contains)) |&gt; \n    mutate(Expression = fct_relevel(factor(Expression), c(\"Exclam\", \"Call\", \"Free\", \"Prize\", \"Cash\", \"Win\", \"Money\"))) |&gt; \n    ggplot(aes(\n        x = Mean_Repeats, \n        y = Expression)\n        ) +\n    geom_line() +\n    geom_point(\n        aes(color = Label), \n        size = 4\n        ) +\n    coord_flip() +\n    labs(\n        title = str_wrap(\"Difference in Mean Number of Repeats for Selected Words and Symbols Across Message Types\", width = 80), \n        x = \"Mean Number of Repeats Per Message\", \n        color = \"Message Type\"\n        ) +\n    scale_x_continuous(breaks = seq(0,1, by = 0.10)) +\n    scale_y_discrete(labels = c(\"Exclam\" = \"!\", \"Money\" = \"$\")) +\n    theme_minimal() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13), \n        legend.title = element_text(size = 13), \n        legend.text = element_text(size = 13)\n        )\n\nsms_dup_viz\n\n\n\n\n\nFigure 6: Dumbbell plot depicting differences across spam and ham messages in the average number of repetitions per message of selected words and symbols. As observed, ! has the largest difference in the mean number of repetitions per message between the two message types, while $ has the smallest difference. This suggests that the frequency at which $ is repeated in a message may not be particularly useful in distinguishing between spam and ham messages.\n\n\n\n\nFrom Figure 6 above, we start to understand the relationship between the repetition of specific words/symbol and message type. More specifically, we observe that spam messages have a far higher average number of repetitions for !, Call, Free than ham messages—although this was also the general trend observed across all the selected symbols and words but to a lesser degree than the three listed. This suggests that the number of repetitions of !, Call, Free may be particularly useful in determining if a message is spam or ham."
   },
   {
     "objectID": "SMSProject/project2.html#monetary-values-used-in-messages",
     "href": "SMSProject/project2.html#monetary-values-used-in-messages",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "4. Monetary Values Used in Messages",
     "text": "4. Monetary Values Used in Messages\nLastly, to further characterize spam messages, we can also investigate the distribution of monetary values used across both spam and ham messages, with the goal of identifying specific values that appear more frequently in spam messages than in ham messages. Hence, this will be the focus of this final section of our anaylsis.\n\n\nSee Code\n# Using our sms data, regular expressions, and lookarounds, let's extract the numeric values that are either preceded or followed by the words \"pounds\" or \"prize\" or the symbol \"$\" from each message containing these words or symbols.\n\n\nsms_moneys &lt;- sms |&gt; \n    mutate(Message = str_to_lower(Message)) |&gt;  # Make all messages lowercase such that we count our words of interest no matter their case. \n    mutate(\n        Pounds = parse_number(str_extract(Message, \"\\\\d{0,3},?\\\\d{1,3}(?= pounds)\")), # Note that we are only extracting the first instance of a monetary value\n        Money = parse_number(str_extract(Message, \"(?&lt;=\\\\$)\\\\d{0,3},?\\\\d{1,3}\")),\n        Prize = parse_number(str_extract(Message, \"\\\\d{0,3},?\\\\d{1,3}(?= prize)\"))\n        ) |&gt; \n    pivot_longer(\n        Pounds:Prize, \n        names_to = \"Expression\", \n        values_to = \"Number\"\n        ) # Now, let's pivot sms_words into a longer format such that we are able to visualize data from it.\n\n# Let's visualize monetary values used in messages by message type.\n\nsms_money_viz &lt;- sms_moneys |&gt;  \n    ggplot(aes(\n        x = Number, \n        fill = Label)\n        ) +\n    geom_histogram(na.rm = TRUE) +\n    scale_x_log10(labels = label_comma()) +\n    facet_grid(~Label) +\n    labs(\n        title = \"Distribution of Monetary Values Used in Messages by Message Type\", \n        subtitle = str_wrap('Any numeric values preceding the words \"pounds\" and \"prize\" (regardless of case), as well as any values following the \"$\" symbol, were considered monetary values. Only the first instance of a monetary value was extracted from each message.', width = 130), \n        x = \"Monetary Value\", \n        y = \"Count\", \n        fill = \"Message Type\"\n        ) +\n    theme_bw() +\n    theme(\n        plot.title = element_text(face = \"bold\", size = 16), \n        axis.title = element_text(face = \"bold\", size = 14), \n        axis.text = element_text(size = 13), \n        legend.title = element_text(size = 13), \n        legened.text = element_text(size = 13)\n        )\n\n\nsms_money_viz\n\n\n\n\n\nFigure 7: Histogram of monetary values and their respective counts across spam and ham messages. As can be seen, spam messages commonly featured a monetary value of 1,000, while ham messages lacked a common value. Additionally, note that numeric values followed by ‘pounds’ are included, as some messages in the SMS Spam Collection dataset were obtained from a U.K.-based forum (see the Data Source section below for more information).\n\n\n\n\nAs seen in the histograms above, 1,000 is the most frequently occurring monetary value among all first instances of a monetary value in spam messages. In fact, most spam messages (that contain a monetary value) contain monetary values around this amount. On the other hand, the first instances of monetary values in ham messages are all less than 1000 and scattered, with no clear and common monetary value. The following trend may be due to the smaller number of observations of ham messages that contain monetary values1 as compared to spam messages, which also suggests that spam messages are more likely to contain monetary values than ham messages. Lastly, it is important to note that for values preceding “pounds,” the use of pounds as a unit of mass could also have been included as a monetary value, meaning that the “4” in a message stating “I want 4 pounds of apples” could have been extracted as a monetary value."
   },
   {
     "objectID": "SMSProject/project2.html#footnotes",
     "href": "SMSProject/project2.html#footnotes",
-    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging Using Regular Expression",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages Using Regular Expression",
     "section": "Footnotes",
     "text": "Footnotes\n\n\nFrom sms_moneys, we observe that only 8 ham messages actually contained a monetary value as we have defined it.↩︎"
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#introduction",
+    "href": "SMSProject/Yousif_DS_Presentation.html#introduction",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Introduction",
+    "text": "Introduction\n\n\n\n\n\nFigure 1: SMS spam message.\n\n\n\n\nDINGGG!!\nSMS (Short Message Service) spam messages are unsolicited texts that are often sent in bulk to a large number of mobile phones.\nNot always so obvious to detect…BUT how can we better distinguish between spam and ham (legitimate) messages?"
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#goal-of-project",
+    "href": "SMSProject/Yousif_DS_Presentation.html#goal-of-project",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Goal of Project",
+    "text": "Goal of Project\nQuestions of Interest\n\nWhat exactly characterizes spam messages?\nWhat linguistic patterns are more prominent in spam messages than in ham messages?\nAnd how can we use this knowledge to better distinguish between spam and legitimate messages?"
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#goal-of-project-1",
+    "href": "SMSProject/Yousif_DS_Presentation.html#goal-of-project-1",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Goal of Project",
+    "text": "Goal of Project\n\n\n\n\nDataset\n\nSMS Spam Collection Dataset\n5,572 messages\nFewer than 1,000 spam messages\n\nOriginally from the UC Irvine Machine Learning Repository (Almeida and Hidalgo 2011).\n\n\n\n\n\nAlmeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#references",
+    "href": "SMSProject/Yousif_DS_Presentation.html#references",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "References",
+    "text": "References\n1Kaggle: SMS Spam Collection Dataset\n2Almeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#data-sms-spam-collection-dataset",
+    "href": "SMSProject/Yousif_DS_Presentation.html#data-sms-spam-collection-dataset",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Data: SMS Spam Collection Dataset",
+    "text": "Data: SMS Spam Collection Dataset\n\nOriginally found on Kaggle1, but the dataset itself comes from the UC Irvine Machine Learning Repository2.\nContains 5,572 SMS messages compiled from various sources\n\n&lt;1000 messages in dataset are spam"
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#proportion-of-spam-associated-words",
+    "href": "SMSProject/Yousif_DS_Presentation.html#proportion-of-spam-associated-words",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Proportion of Spam-Associated Words",
+    "text": "Proportion of Spam-Associated Words\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#test-graph",
+    "href": "SMSProject/Yousif_DS_Presentation.html#test-graph",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Test Graph",
+    "text": "Test Graph"
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#test-graph-1",
+    "href": "SMSProject/Yousif_DS_Presentation.html#test-graph-1",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Test Graph",
+    "text": "Test Graph\n\n\n[1] \"HELLO! R IS RUNNING\"\n\n\n\n\n\n\n\nAlmeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#proportion-of-spam-associated-word",
+    "href": "SMSProject/Yousif_DS_Presentation.html#proportion-of-spam-associated-word",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "1. Proportion of Spam-Associated Word",
+    "text": "1. Proportion of Spam-Associated Word\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#hi",
+    "href": "SMSProject/Yousif_DS_Presentation.html#hi",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "hi",
+    "text": "hi\n\n```\n\n\n\n\nAlmeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#differences-in-mean-number-of-repeats-of-selected-words-and-symbols",
+    "href": "SMSProject/Yousif_DS_Presentation.html#differences-in-mean-number-of-repeats-of-selected-words-and-symbols",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "2. Differences in Mean Number of Repeats of Selected Words and Symbols",
+    "text": "2. Differences in Mean Number of Repeats of Selected Words and Symbols\n\n\n\n\n\nAlmeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#differences-in-words-symbol-mean-number-of-repeats",
+    "href": "SMSProject/Yousif_DS_Presentation.html#differences-in-words-symbol-mean-number-of-repeats",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "## Differences in Words + Symbol Mean Number of Repeats",
+    "text": "## Differences in Words + Symbol Mean Number of Repeats\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#differences-mean-number-of-repeats",
+    "href": "SMSProject/Yousif_DS_Presentation.html#differences-mean-number-of-repeats",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Differences Mean Number of Repeats",
+    "text": "Differences Mean Number of Repeats\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#differences-in-mean-number-of-repeats",
+    "href": "SMSProject/Yousif_DS_Presentation.html#differences-in-mean-number-of-repeats",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Differences in Mean Number of Repeats",
+    "text": "Differences in Mean Number of Repeats\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-by-message-type",
+    "href": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-by-message-type",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Mean Repeats by Message Type",
+    "text": "Mean Repeats by Message Type\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#words-smybols-mean-repeats",
+    "href": "SMSProject/Yousif_DS_Presentation.html#words-smybols-mean-repeats",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Words & Smybols Mean Repeats",
+    "text": "Words & Smybols Mean Repeats\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-for-selected-words-symbols",
+    "href": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-for-selected-words-symbols",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Mean Repeats for Selected Words & Symbols",
+    "text": "Mean Repeats for Selected Words & Symbols\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-of-selected-words-symbols",
+    "href": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-of-selected-words-symbols",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messaging",
+    "section": "Mean Repeats of Selected Words & Symbols",
+    "text": "Mean Repeats of Selected Words & Symbols\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nA greater proportion of spam messages than ham contained the words: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.\nWords in bold had higher relative frequencies than the other selected words; suggests more commonly used across spam messages."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-of-words-symbols",
+    "href": "SMSProject/Yousif_DS_Presentation.html#mean-repeats-of-words-symbols",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Mean Repeats of Words & Symbols",
+    "text": "Mean Repeats of Words & Symbols\n\n\n\n\nLarge difference between spam and ham messages when it comes to:\n\n!\nCall\nFree\n\nA high number of repetitions of !, Call, Free, may help distinguish a message as spam."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#takeaways",
+    "href": "SMSProject/Yousif_DS_Presentation.html#takeaways",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Takeaways",
+    "text": "Takeaways\nBased on the dataset utilized and the analysis completed, we can generally characterize spam messages linguistically as:\n\nContaining words such as: Win, Urgent, Reply, Prize, Private, Free, Claim, Cash, Call, Activate.; and in higher frequencies for bolded words.\nContaining a higher number of repetitions of !, Call, Free."
+  },
+  {
+    "objectID": "SMSProject/Yousif_DS_Presentation.html#referances",
+    "href": "SMSProject/Yousif_DS_Presentation.html#referances",
+    "title": "Inside the Language of SMS Spam: Characterizing Spam Messages",
+    "section": "Referances",
+    "text": "Referances\n1Kaggle: SMS Spam Collection Dataset\n2Almeida, Tiago, and Jos Hidalgo. 2011. SMS Spam Collection. UCI Machine Learning Repository."
   }
 ]

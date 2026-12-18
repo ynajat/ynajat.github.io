@@ -27,6 +27,8 @@ website:
             href: ethicsproject.qmd
           - text: "Stanford Open Policing Project (SQL)"
             href: sqlproject.qmd
+          - text: "SMS Spam Project Presentation"
+            href: SMSProject/Yousif_DS_Presentation.qmd
 
 
 format:
