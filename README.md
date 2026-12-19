@@ -24,7 +24,3 @@ Visit my [personal website](https://ynajat.github.io/) to explore all my project
 
 - 💼 [LinkedIn](https://www.linkedin.com/in/yousif-najat-b1305237a/)
 - ✉️ [Email](mailto:ynajat180@gmail.com)
-
-
-
-
