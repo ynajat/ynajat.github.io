@@ -5,7 +5,7 @@ date: December 4, 2026
 format: 
     html:
       code-fold: true
-      code-summary: "Code"
+      code-summary: "See Code"
 toc: false
 execute: 
   warning: false
@@ -34,6 +34,8 @@ This project will utilize traffic stop data from the Stanford Open Policing Proj
 ```{r}
 #| echo: false
 
+# Establish our SQL connection.
+
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
 
 con_traffic <- DBI::dbConnect(
@@ -61,23 +63,40 @@ con_traffic <- DBI::dbConnect(
 --| code-summary: "See SQL Code"
 
 WITH outcome_summary AS (SELECT 
-  subject_race,
-  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race. 
+  subject_race, 
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,      
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes.
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the San Francisco table.
 FROM ca_san_francisco_2020_04_01
+
+-- From the San Francisco table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values.
+  -- *(see Notes about Analysis section for more information about NA values and the outcome column).
 WHERE 
   subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND 
   (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race.
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC)
 
+-- Pivot resulting datatable, called outcome_summary, into a longer format to visualize results.
 SELECT 
   subject_race, 
   'arrest' AS outcome, 
@@ -119,11 +138,22 @@ ORDER BY subject_race;
 #| fig-height: 8
 #| code-summary: "See Graph Code"
 
+# Load tidyverse package into R.
+
 library('tidyverse')
 
+# Let's visualize the proportions of traffic stop outcomes by race in San Francisco using a stacked bar chart.
+
 SF_table |>
-  ggplot(aes(x = fct_reorder(subject_race, percentage, .desc = TRUE), y = percentage, fill = outcome)) +
-  geom_bar(position = "fill", stat = "identity") +
+  ggplot(aes(
+    x = fct_reorder(subject_race, percentage, .desc = TRUE),
+    y = percentage, 
+    fill = outcome)
+    ) +
+  geom_bar(
+    position = "fill", 
+    stat = "identity"
+    ) +
   labs(
         title = "Proportion of Traffic Stop Outcomes by Race in San Francisco, CA",
         subtitle = "Based on the ca_san_francisco_2020_04_01 table from the Stanford Open Policing Project.",
@@ -163,20 +193,39 @@ SF_table |>
 --| code-summary: "See SQL Table Code"
 
 SELECT 
-  subject_race,
-  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race. 
+  subject_race, 
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.
+  SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,      
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes.
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the San Francisco table.
 FROM ca_san_francisco_2020_04_01
-WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- From the San Francisco table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values. 
+-- *(see Notes about Analysis section for more information about NA values and the outcome column).
+WHERE 
+  subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND 
+  (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race.
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC;
+
 
 ```
 
@@ -192,22 +241,39 @@ Figure 1 above displays a stacked bar chart of the proportion of each traffic st
 --| output.var: "SD_table"
 --| code-summary: "See SQL Code"
 
-WITH outcome_summary AS (SELECT 
+WITH outcome_summary AS (SELECT
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race.  
   subject_race,
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.
   SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes. 
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the San Diego table.
 FROM ca_san_diego_2020_04_01
+
+-- From the San Diego table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values. 
+  -- *(see Notes about Analysis section for more information about NA values and the outcome column).
 WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race.
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC)
 
+-- Pivot resulting datatable, called outcome_summary, into a longer format to visualize results.
 SELECT 
   subject_race, 
   'arrest' AS outcome, 
@@ -247,9 +313,18 @@ ORDER BY subject_race;
 #| fig-height: 8
 #| code-summary: "See Graph Code"
 
+# Let's visualize the proportions of traffic stop outcomes by race in San Diego using a stacked bar chart.
+
 SD_table |>
-  ggplot(aes(x = fct_reorder(subject_race, percentage, .desc = TRUE), y = percentage, fill = outcome)) +
-  geom_bar(position = "fill", stat = "identity") +
+  ggplot(aes(
+    x = fct_reorder(subject_race, percentage, .desc = TRUE),
+    y = percentage, 
+    fill = outcome)
+    ) +
+  geom_bar(
+    position = "fill", 
+    stat = "identity"
+    ) +
   labs(
         title = "Proportion of Traffic Stop Outcomes by Race in San Diego, CA",
         subtitle = "Based on the ca_san_diego_2020_04_01 table from the Stanford Open Policing Project.",
@@ -288,20 +363,36 @@ SD_table |>
 --| tbl-cap: "Table 2: Summary of Traffic Stop Outcomes by Race in San Diego, CA."
 --| code-summary: "See SQL Table Code"
 
-SELECT 
+SELECT
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race.  
   subject_race,
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.
   SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes. 
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the San Diego table.
 FROM ca_san_diego_2020_04_01
+
+-- From the San Diego table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values. 
+  -- *(see Notes about Analysis section for more information about NA values and the outcome column).
 WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race.
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC;
 
 ```
@@ -319,21 +410,38 @@ Figure 2 above displays a stacked bar chart of the proportion of each traffic st
 --| code-summary: "See SQL Code"
 
 WITH outcome_summary AS (SELECT 
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race. 
   subject_race,
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.  
   SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes. 
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the Stockton table.
 FROM ca_stockton_2020_04_01
+
+-- From the Stockton table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values.
+  -- *(see Notes about Analysis section for more information about NA values and the outcome column).
 WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC)
 
+-- Pivot resulting datatable, called outcome_summary, into a longer format to visualize results.
 SELECT 
   subject_race, 
   'arrest' AS outcome, 
@@ -374,9 +482,18 @@ ORDER BY subject_race;
 #| fig-height: 8
 #| code-summary: "See Graph Code"
 
+# Let's visualize the proportions of traffic stop outcomes by race in Stockton using a stacked bar chart.
+
 Stockton_table |>
-  ggplot(aes(x = fct_reorder(subject_race, percentage), y = percentage, fill = outcome)) +
-  geom_bar(position = "fill", stat = "identity") +
+  ggplot(aes(
+    x = fct_reorder(subject_race, percentage), 
+    y = percentage, 
+    fill = outcome)
+    ) +
+  geom_bar(
+    position = "fill", 
+    stat = "identity"
+    ) +
   labs(
         title = "Proportion of Traffic Stop Outcomes by Race in Stockton, CA",
         subtitle = "Based on the ca_stockton_2020_04_01 table from the Stanford Open Policing Project.",
@@ -416,19 +533,35 @@ Stockton_table |>
 --| code-summary: "See SQL Table Code"
 
 SELECT 
+  -- Select race variable/column. NOTE: The steps inside SELECT below will be done PER racial group as later in the SQL code we group by race. 
   subject_race,
+
+  -- Sum the number of stops resulting in each outcome (arrest, citation, warning, or no offense) by recording 1 for each occurrence of an outcome and 0 for all other outcomes (one stop, one outcome). Then, store the resulting totals in a new column for each of the four possible outcomes. Repeat for each racial group.  
   SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) AS num_arrest,
   SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) AS num_citation,
   SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) AS num_warning,
   SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) AS no_offense,
+
+  -- Count total number of stops per racial group. 
   COUNT(*) AS total_stops,
+
+  -- Calculate the percent of each stop outcome for each racial group by dividing the number of stops that resulted in each outcome by the total number of stops for each racial group. Then, round to 2 decimal points and store the percents in a new column for each of the four possible outcomes.
   ROUND(SUM(CASE WHEN outcome = 'arrest' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS arrest_pct,
   ROUND(SUM(CASE WHEN outcome = 'citation' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS citation_pct,
   ROUND(SUM(CASE WHEN outcome = 'warning' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS warning_pct,
   ROUND(SUM(CASE WHEN outcome IS NULL THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS no_offense_pct
+
+-- Specify that we will be using the Stockton table.
 FROM ca_stockton_2020_04_01
+
+-- From the Stockton table, select all observations that (1) belong to the racial groups we are interested in and (2) have valid, *non-null outcome values.
+  -- *(see Notes about Analysis section for more information about NA values and the outcome column).
 WHERE subject_race IN ('black', 'hispanic', 'white', 'asian/pacific islander') AND (outcome IS NOT NULL OR (arrest_made = 0 AND citation_issued = 0 AND warning_issued = 0))
+
+-- Group by race
 GROUP BY subject_race
+
+-- Order resulting datatable in decreasing order of arrest_pct (the percent of arrests). 
 ORDER BY arrest_pct DESC;
 
 ```
@@ -439,9 +572,9 @@ Figure 3 above displays a stacked bar chart of the proportion of each traffic st
 
 ## Conclusion
 
-Using traffic stop data from the Stanford Open Policing Project [@pierson2020] and SQL techniques, this project explored racial disparities in police traffic stop outcomes across three California cities (San Francisco, San Diego, and Stockton) and four racial groups (Black, Asian/Pacific Islander, Hispanic, and White). Specifically, this project analyzed the proportions of the most severe outcomes recorded for each traffic stop (arrest, citation, warning, or no offense) across the four racial group and within each of the three California cities.
+Using traffic stop data from the Stanford Open Policing Project [@pierson2020] and SQL techniques, this project explored racial disparities in police traffic stop outcomes across three California cities (San Francisco, San Diego, and Stockton) and four racial groups (Black, Asian/Pacific Islander, Hispanic, and White). Specifically, this project analyzed the proportions of the most severe outcomes recorded for each traffic stop (arrest, citation, warning, or no offense) across the four racial groups and within each of the three California cities.
 
-Overall, the findings from our figures and tables suggest that disparities do exist in the proportions of traffic stop outcomes across the selected racial groups, with some differences also observed across the three California cities. In particular, we found that:
+Overall, the findings from our figures and tables suggest that disparities exist in the proportions of traffic stop outcomes across the selected racial groups and vary within California cities. In particular, we found that:
 
 - Citations were the most common traffic stop outcome across all racial groups in both San Francisco and San Diego, while warnings were the most common traffic stop outcome across all racial groups in Stockton.
 
@@ -449,7 +582,15 @@ Overall, the findings from our figures and tables suggest that disparities do ex
 
 - In all three California cities, Black drivers had the highest arrest proportion from all the selected racial groups.
 
-Having stated these observations, it is important to end by recognizing that although this analysis identifies disparities in traffic stop outcomes across racial groups and California cities, it ultimately can not establish a definitive or causal explanations for them.
+- From Table 2 and 3, San Diego and Stockton tended to have somewhat similar distributions of traffic stop outcome proportions across racial groups (especially when considering the smallest and largest proportions for each outcome), while both differed from San Francisco. In other words, the ranges of proportions for each traffic stop outcome across racial groups in San Diego and Stockton appeared to be closer or more similar to one another but different from San Francisco. 
+
+Having stated these observations, it is important to acknowledge that although this analysis identifies disparities in traffic stop outcomes across racial groups and California cities, it ultimately cannot establish a definitive or causal explanation for them. For example, these disparities could be due to racial bias in policing; however, they could also be due to some racial groups being worse at driving than others. Nevertheless, our data and analysis cannot differentiate between these possible explanations and, therefore, cannot establish a causal mechanism for why such disparities in traffic stop outcomes occur across racial groups.
+
+## Data Source
+
+The data used in this project came from the Stanford Open Policing Project, which can be found here: https://openpolicing.stanford.edu/. 
+
+Additionally, the citation for the corresponding scholarly article that utilizes the data can be found in the References section below, per the wishes of the Stanford Open Policing Project.
 
 
 ```{r}
