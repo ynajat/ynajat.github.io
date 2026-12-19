@@ -1,0 +1,26 @@
+# Hello! Welcome to the GitHub Repository for My Personal Website!
+
+My name is Yousif Najat, and I’m a sophomore at Pomona College studying Mathematics on the Statistics track, with a minor in Data Science. Through my coursework, I’ve become fascinated by how statistics and data science can be used to uncover patterns, make predictions, and understand risk. These interests have drawn me towards a career in statistics, where I hope to apply my mathematical and analytical skills to real-world problems.
+
+This repository is where I'll share the projects, research, and experiences that are shaping my growth as a statistician and data scientist, along with the questions I’m exploring along the way.
+
+## Education
+
+**Pomona College** — Claremont, CA  
+**B.A. in Mathematics (Statistics Track)** | Minor in Data Science  
+August 2025 – May 2029
+
+# Link to My Personal Website
+
+Visit my [personal website](https://ynajat.github.io/) to explore my projects, visualizations, and work. 
+
+# Projects
+
+### Car Lifetime Analysis
+
+hi
+
+
+
+
+
