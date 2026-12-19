@@ -18,14 +18,13 @@ Visit my [personal website](https://ynajat.github.io/) to explore my all project
 
 - **R**: Statistical analysis, data manipulation, and visualization.
 - **SQL**: Data querying and data analysis.
-- **Quarto**: Project documentation, narrative, and website development.
+- **Quarto**: Project documentation, narrative writing, and website development.
 - **Git and GitHub**: Version control and collaboration.
 
 # Let's Connect!
 
-[LinkedIn]{https://www.linkedin.com/in/yousif-najat-b1305237a/}
-
-[Email]{ynajat180@gmail.com}
+- 💼 [LinkedIn](https://www.linkedin.com/in/yousif-najat-b1305237a/)
+- ✉️ [Email](mailto:ynajat180@gmail.com)
 
 
 
