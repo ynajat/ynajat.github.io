@@ -4,15 +4,23 @@ My name is Yousif Najat, and I’m a sophomore at Pomona College studying Mathem
 
 This repository is where I'll share the projects, research, and experiences that are shaping my growth as a statistician and data scientist, along with the questions I’m exploring along the way.
 
-# Link to My Personal Website
-
-Visit my [personal website](https://ynajat.github.io/) to explore my projects, visualizations, and work. 
-
 ## Education
 
 **Pomona College** — Claremont, CA  
 **B.A. in Mathematics (Statistics Track)** | Minor in Data Science  
 August 2025 – May 2029
+
+# Link to My Personal Website
+
+Visit my [personal website](https://ynajat.github.io/) to explore my projects, visualizations, and work. 
+
+# Projects
+
+### Car Lifetime Analysis
+
+hi
+
+
 
 
 
