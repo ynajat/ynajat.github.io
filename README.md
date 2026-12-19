@@ -12,14 +12,20 @@ August 2025 – May 2029
 
 # Link to My Personal Website
 
-Visit my [personal website](https://ynajat.github.io/) to explore my projects, visualizations, and work. 
+Visit my [personal website](https://ynajat.github.io/) to explore my all projects, visualizations, and work. 
 
-# Projects
+# Languages, Tools, & Technologies that I Use
 
-### Car Lifetime Analysis
+- **R**: Statistical analysis, data manipulation, and visualization.
+- **SQL**: Data querying and data analysis.
+- **Quarto**: Project documentation, narrative, and website development.
+- **Git and GitHub**: Version control and collaboration.
 
-Analyzed car lifetimes and survival probabilities using statistical distributions, Monte Carlo simulations, and survival analysis to develop a stochastic model for estimating vehicle lifetimes and expected remaining mileage.
+# Let's Connect!
 
+[LinkedIn]{https://www.linkedin.com/in/yousif-najat-b1305237a/}
+
+[Email]{ynajat180@gmail.com}
 
 
 
