@@ -22,7 +22,7 @@ website:
           - text: "SMS Spam Messages"
             href: project2.qmd
           - text: "t-Test Simulations"
-            href: t-testproj_files/t-testproj.qmd
+            href: t-testproj.qmd
           - text: "Ethics of Web Scraping"
             href: ethicsproject.qmd
           - text: "Stanford Open Policing Project (SQL)"
