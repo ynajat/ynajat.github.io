@@ -17,9 +17,9 @@ website:
 
       - text: Projects
         menu:
-          - text: "Car Lifetime"
+          - text: "Car Lifetimes"
             href: CarSurvivalProject/CarSurvival.html
-          - text: "SMS Spam Messages"
+          - text: "SMS Spam Message"
             href: project2.qmd
           - text: "t-Test Simulations"
             href: t-testproj.qmd

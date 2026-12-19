@@ -588,7 +588,7 @@ Having stated these observations, it is important to acknowledge that although t
 
 ## Data Source
 
-The data used in this project came from the Stanford Open Policing Project, which can be found here: https://openpolicing.stanford.edu/. 
+The data used in this project came from the Stanford Open Policing Project, and can be found at the following link: <https://openpolicing.stanford.edu/>. 
 
 Additionally, the citation for the corresponding scholarly article that utilizes the data can be found in the References section below, per the wishes of the Stanford Open Policing Project.
 
